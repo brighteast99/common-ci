@@ -39,7 +39,7 @@ AC 시나리오는 각각 검증 저장소의 Release와 태그를 모두 지운
     - 같은 버전으로 태그 푸시, Release 초안 저장, Release 발행을 차례로 수행하여 발행 시점에만 갱신 job이 실행되는지 확인합니다 (moving-tags AC-10).
   - 선행 작업: T-1
 
-- [ ] T-3 (D-3): Release 조회와 이동 태그 쓰기
+- [x] T-3 (D-3): Release 조회와 이동 태그 쓰기
   - 대상 파일: `.github/workflows/move-tags.yml`
   - 내용:
     - `actions/github-script` step에서 Release 목록을 모든 페이지에 걸쳐 조회하고, 발행된 안정 Release 가운데 이벤트의 major 범위와 minor 범위에서 각각 최고 버전을 선택합니다.
