@@ -147,31 +147,51 @@ jobs:
               return target.sha;
             }
 
+            // 두 태그를 각각 처리하여, 한 태그가 실패해도 다른 태그의 갱신은 진행하고 유지합니다.
+            const failures = [];
+
             async function moveTag(name, version) {
               if (!version) {
                 core.notice(`${name} 범위에 발행된 안정 Release가 없으므로 ${name} 태그를 변경하지 않습니다.`, { title: 'move-tags' });
                 return;
               }
-              const sha = await resolveCommit(version.tag);
 
-              let current = null;
+              let action = `고정 태그 ${version.tag}의 커밋 확인`;
               try {
-                const { data } = await github.rest.git.getRef({ owner, repo, ref: `tags/${name}` });
-                current = data.object;
-              } catch (error) {
-                if (error.status !== 404) throw error;
-              }
+                const sha = await resolveCommit(version.tag);
 
-              if (current === null) {
-                await github.rest.git.createRef({ owner, repo, ref: `refs/tags/${name}`, sha });
-                core.info(`${name} 태그를 ${version.tag}(${sha})에 생성했습니다.`);
-              } else if (current.type === 'commit' && current.sha === sha) {
-                core.info(`${name} 태그가 이미 ${version.tag}(${sha})를 가리키므로 변경하지 않습니다.`);
-              } else {
-                await github.rest.git.updateRef({ owner, repo, ref: `tags/${name}`, sha, force: true });
-                core.info(`${name} 태그를 ${current.sha}에서 ${version.tag}(${sha})로 갱신했습니다.`);
+                // 404만 태그가 없다는 뜻으로 받아들이고, 권한이나 연결 오류는 실패로 처리합니다.
+                action = '조회';
+                let current = null;
+                try {
+                  const { data } = await github.rest.git.getRef({ owner, repo, ref: `tags/${name}` });
+                  current = data.object;
+                } catch (error) {
+                  if (error.status !== 404) throw error;
+                }
+
+                if (current === null) {
+                  action = '생성';
+                  await github.rest.git.createRef({ owner, repo, ref: `refs/tags/${name}`, sha });
+                  core.info(`${name} 태그를 ${version.tag}(${sha})에 생성했습니다.`);
+                } else if (current.type === 'commit' && current.sha === sha) {
+                  core.info(`${name} 태그가 이미 ${version.tag}(${sha})를 가리키므로 변경하지 않습니다.`);
+                } else {
+                  // 갱신이 거부되어도 생성으로 대신하지 않습니다. 태그가 있다는 사실은 조회로 이미 확인했습니다.
+                  action = '갱신';
+                  await github.rest.git.updateRef({ owner, repo, ref: `tags/${name}`, sha, force: true });
+                  core.info(`${name} 태그를 ${current.sha}에서 ${version.tag}(${sha})로 갱신했습니다.`);
+                }
+              } catch (error) {
+                failures.push(name);
+                const status = error.status ? ` (HTTP ${error.status})` : '';
+                core.error(`${name} 태그를 처리하지 못했습니다. 실패한 작업: ${action}${status}. 원인: ${error.message}`, { title: 'move-tags' });
               }
             }
 
             await moveTag(`v${major}.${minor}`, minorTop);
             await moveTag(`v${major}`, majorTop);
+
+            if (failures.length > 0) {
+              core.setFailed(`이동 태그 ${failures.join(', ')}을(를) 처리하지 못했습니다. 원인을 해소한 뒤 이 실행을 다시 실행하면, 그 시점의 Release 목록을 기준으로 남은 태그를 처리합니다.`);
+            }
