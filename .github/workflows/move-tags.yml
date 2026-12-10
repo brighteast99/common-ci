@@ -68,6 +68,12 @@ jobs:
     needs: check
     if: needs.check.outputs.should-move == 'true'
     runs-on: ubuntu-latest
+    # 서로 다른 minor의 실행도 같은 major 태그를 쓰므로, 버전과 상관없이 저장소 단위로 한 번에 하나만 실행합니다.
+    # 기본 설정은 대기 실행을 하나만 남기고 나머지를 취소하므로, queue: max로 모든 대기 실행을 유지합니다.
+    # 대상 버전은 실행 시점의 Release 목록으로 다시 계산하므로, 대기 실행이 처리되는 순서는 결과에 영향을 주지 않습니다.
+    concurrency:
+      group: move-tags-${{ github.repository }}
+      queue: max
     # 태그 쓰기에는 아래에서 발급하는 App 토큰만 사용하므로 GITHUB_TOKEN 권한은 비웁니다.
     permissions: {}
     steps:
