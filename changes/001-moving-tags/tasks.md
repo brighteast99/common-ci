@@ -89,7 +89,7 @@ AC 시나리오는 각각 검증 저장소의 Release와 태그를 모두 지운
     - 브랜치를 push한 뒤 이 저장소의 Actions 화면에 워크플로 파일 오류가 없는지 확인합니다. 실제 실행은 main에 반영한 뒤 첫 릴리스에서 확인합니다.
   - 선행 작업: T-5
 
-- [ ] T-7 (D-1, D-2): 워크플로 매뉴얼과 카탈로그
+- [x] T-7 (D-1, D-2): 워크플로 매뉴얼과 카탈로그
   - 대상 파일: `.github/workflows/README.md`, `README.md`
   - 내용:
     - `.github/workflows/README.md`에 move-tags의 호출 예시, 입력과 시크릿, 필요한 App 권한과 준비 절차, 실패 시 재실행 방법을 작성합니다.
