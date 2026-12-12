@@ -35,6 +35,7 @@ jobs:
 
 | 이름 | 설명 |
 | ---- | ---- |
+| [move-tags](.github/workflows/README.md#move-tags) | GitHub Release를 발행하면 이동 태그 `vX.Y`와 `vX`를 갱신합니다. |
 
 ### Pre-commit hooks
 
