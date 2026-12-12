@@ -54,3 +54,4 @@ SemVer를 따르며, 릴리스마다 고정 태그 `vX.Y.Z`와 이동 태그 `vX
 - `.claude/settings.json` 같은 공유용 Claude 설정은 git으로 추적하고, 개인 설정인 `.claude/settings.local.json`은 제외합니다.
 - Codex 프로젝트 공용 설정은 `.codex/config.toml`에 두고 Git으로 추적합니다.
 - 문서와 주석은 한국어로 작성합니다.
+- 주석 문체: 명사형 개조식
