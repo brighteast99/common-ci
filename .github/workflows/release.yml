@@ -1,0 +1,17 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  # 이 저장소의 이동 태그 vX.Y, vX를 갱신합니다.
+  # 본체를 로컬 경로로 호출하므로, 이동 태그가 아직 없는 첫 릴리스에서도 동작합니다.
+  move-tags:
+    uses: ./.github/workflows/move-tags.yml
+    with:
+      app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
