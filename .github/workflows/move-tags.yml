@@ -25,7 +25,7 @@ jobs:
       major: ${{ steps.check.outputs.major }}
       minor: ${{ steps.check.outputs.minor }}
     steps:
-      # 인증보다 먼저 이벤트를 확인하여, 갱신 대상이 아닌 호출은 자격 증명 없이 끝냅니다.
+      # 인증 전 이벤트 확인: 갱신 대상이 아닌 호출은 자격 증명 없이 종료
       - name: Check event and tag
         id: check
         shell: bash
@@ -49,7 +49,8 @@ jobs:
             exit 0
           fi
 
-          # 안정 릴리스의 고정 태그 vX.Y.Z만 허용합니다. SemVer에 따라 앞자리 0은 허용하지 않습니다.
+          # 안정 릴리스의 고정 태그 vX.Y.Z만 허용
+          # 각 자리의 앞자리 0 불허: SemVer 규칙
           if [[ ! "$TAG_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
             echo "::notice title=move-tags::${TAG_NAME} 태그는 vX.Y.Z 형식이 아니므로 이동 태그를 갱신하지 않습니다."
             echo "should-move=false" >> "$GITHUB_OUTPUT"
@@ -68,16 +69,16 @@ jobs:
     needs: check
     if: needs.check.outputs.should-move == 'true'
     runs-on: ubuntu-latest
-    # 서로 다른 minor의 실행도 같은 major 태그를 쓰므로, 버전과 상관없이 저장소 단위로 한 번에 하나만 실행합니다.
-    # 기본 설정은 대기 실행을 하나만 남기고 나머지를 취소하므로, queue: max로 모든 대기 실행을 유지합니다.
-    # 대상 버전은 실행 시점의 Release 목록으로 다시 계산하므로, 대기 실행이 처리되는 순서는 결과에 영향을 주지 않습니다.
+    # 버전과 무관한 저장소 단위 직렬 실행: 서로 다른 minor의 실행도 같은 major 태그를 갱신
+    # 모든 대기 실행 유지(queue: max): 기본 설정은 대기 실행 하나만 남기고 나머지 취소
+    # 대기 실행의 처리 순서는 결과와 무관: 대상 버전을 실행 시점의 Release 목록으로 재계산
     concurrency:
       group: move-tags-${{ github.repository }}
       queue: max
-    # 태그 쓰기에는 아래에서 발급하는 App 토큰만 사용하므로 GITHUB_TOKEN 권한은 비웁니다.
+    # GITHUB_TOKEN 권한 없음: 태그 쓰기에는 아래에서 발급하는 App 토큰만 사용
     permissions: {}
     steps:
-      # 개인 키 값은 셸에 넘기지 않고, 값이 있는지만 전달합니다.
+      # 개인 키 값 대신 값의 존재 여부만 셸에 전달
       - name: Check app credentials
         shell: bash
         env:
@@ -95,7 +96,7 @@ jobs:
             exit 1
           fi
 
-      # 토큰의 범위를 호출 저장소 한 곳과 Contents 쓰기 권한으로 한정합니다.
+      # 토큰 범위 한정: 호출 저장소 한 곳, Contents 쓰기 권한
       - name: Create app token
         id: app-token
         uses: actions/create-github-app-token@v3
@@ -106,8 +107,9 @@ jobs:
           repositories: ${{ github.event.repository.name }}
           permission-contents: write
 
-      # 이벤트의 버전은 갱신할 범위만 정하고, 대상 버전은 실행 시점의 Release 목록으로 다시 계산합니다.
-      # 그래서 이전 minor의 패치를 나중에 발행하거나 오래된 실행을 재실행해도 이동 태그가 뒤로 가지 않습니다.
+      # 이벤트의 버전: 갱신할 범위의 결정에만 사용
+      # 대상 버전: 실행 시점의 Release 목록으로 재계산
+      # 이전 minor 패치의 늦은 발행이나 오래된 실행의 재실행에도 이동 태그의 후퇴 방지
       - name: Move tags
         uses: actions/github-script@v9
         env:
@@ -121,12 +123,12 @@ jobs:
             const minor = process.env.MINOR;
             const STABLE_TAG = /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
 
-            // 앞자리 0이 없는 숫자 문자열은 길이를 먼저 비교하면 정밀도 손실 없이 크기를 비교할 수 있습니다.
+            // 길이 우선 비교: 앞자리 0이 없는 숫자 문자열의 정밀도 손실 없는 크기 비교
             const compareNumber = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
             const compareVersion = (a, b) =>
               compareNumber(a.major, b.major) || compareNumber(a.minor, b.minor) || compareNumber(a.patch, b.patch);
 
-            // API의 응답 순서와 Latest 표시에 의존하지 않도록 모든 Release를 직접 비교합니다.
+            // 모든 Release 직접 비교: API의 응답 순서와 Latest 표시는 사용하지 않음
             const releases = await github.paginate(github.rest.repos.listReleases, { owner, repo, per_page: 100 });
             let majorTop = null;
             let minorTop = null;
@@ -139,7 +141,7 @@ jobs:
               if (version.minor === minor && (!minorTop || compareVersion(version, minorTop) > 0)) minorTop = version;
             }
 
-            // 주석 태그는 태그 객체를 따라가서 최종 커밋을 얻습니다.
+            // 주석 태그: 태그 객체를 따라가 최종 커밋 확인
             async function resolveCommit(tag) {
               const { data: ref } = await github.rest.git.getRef({ owner, repo, ref: `tags/${tag}` });
               let target = ref.object;
@@ -153,7 +155,7 @@ jobs:
               return target.sha;
             }
 
-            // 두 태그를 각각 처리하여, 한 태그가 실패해도 다른 태그의 갱신은 진행하고 유지합니다.
+            // 태그별 개별 처리: 한 태그가 실패해도 다른 태그의 갱신은 진행 및 유지
             const failures = [];
 
             async function moveTag(name, version) {
@@ -166,7 +168,8 @@ jobs:
               try {
                 const sha = await resolveCommit(version.tag);
 
-                // 404만 태그가 없다는 뜻으로 받아들이고, 권한이나 연결 오류는 실패로 처리합니다.
+                // 404만 태그 부재로 판단
+                // 권한 오류와 연결 오류는 실패 처리
                 action = '조회';
                 let current = null;
                 try {
@@ -183,7 +186,7 @@ jobs:
                 } else if (current.type === 'commit' && current.sha === sha) {
                   core.info(`${name} 태그가 이미 ${version.tag}(${sha})를 가리키므로 변경하지 않습니다.`);
                 } else {
-                  // 갱신이 거부되어도 생성으로 대신하지 않습니다. 태그가 있다는 사실은 조회로 이미 확인했습니다.
+                  // 갱신이 거부되어도 생성으로 대체하지 않음: 태그의 존재는 조회로 이미 확인
                   action = '갱신';
                   await github.rest.git.updateRef({ owner, repo, ref: `tags/${name}`, sha, force: true });
                   core.info(`${name} 태그를 ${current.sha}에서 ${version.tag}(${sha})로 갱신했습니다.`);
