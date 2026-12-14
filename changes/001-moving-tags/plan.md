@@ -1,7 +1,7 @@
 ---
 id: "001"
 change: ./change.md
-status: approved
+status: done
 ---
 
 # 001 릴리스 이동 태그 구현 계획

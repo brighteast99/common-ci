@@ -1,6 +1,6 @@
 ---
 id: "001"
-status: approved
+status: done
 specs: [moving-tags]
 clarify: approved
 ---
