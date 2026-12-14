@@ -43,7 +43,8 @@ SemVer를 따르며, 릴리스마다 고정 태그 `vX.Y.Z`와 이동 태그 `vX
 | GitHub 공식 액션 (`actions/*`, `github/*`) | ref | 신뢰 가능한 배포 주체 |
 | 그 외 서드파티 | 전체 commit SHA와 `# vX.Y.Z` 버전 주석 | 태그 임의 이동에 따른 공급망 공격 대비 |
 
-actionlint 1.7.12 이하는 `$/` 형식을 인식하지 못해 오류로 보고합니다. actionlint 설정을 추가할 때는 `$/` 형식에 대한 오류만 무시합니다.
+actionlint는 아직 `$/` 형식을 지원하지 않아 오류로 보고합니다([rhysd/actionlint#711](https://github.com/rhysd/actionlint/issues/711)).
+actionlint 설정을 추가할 때는 `$/` 형식에 대한 오류만 무시하고, 지원하는 릴리스가 나오면 그 설정을 지웁니다.
 
 ## composite action 작성 규칙
 
