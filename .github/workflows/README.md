@@ -17,7 +17,7 @@ name: Release
 
 on:
   release:
-    types: [published]
+    types: [released]
 
 permissions: {}
 
@@ -36,19 +36,20 @@ jobs:
 
 | 이름 | 필수 | 기본값 | 설명 |
 | ---- | ---- | ------ | ---- |
-| `app-client-id` | 아니요 | `""` | 이동 태그를 쓰는 전용 GitHub App의 Client ID입니다. Release 발행 이벤트에서 값이 없으면 실행이 실패합니다. |
+| `app-client-id` | 아니요 | `""` | 이동 태그를 쓰는 전용 GitHub App의 Client ID입니다. 안정 Release 발행 이벤트에서 값이 없으면 실행이 실패합니다. |
 
 ### 시크릿
 
 | 이름 | 필수 | 설명 |
 | ---- | ---- | ---- |
-| `app-private-key` | 아니요 | 이동 태그를 쓰는 전용 GitHub App의 개인 키(PEM)입니다. Release 발행 이벤트에서 값이 없으면 실행이 실패합니다. |
+| `app-private-key` | 아니요 | 이동 태그를 쓰는 전용 GitHub App의 개인 키(PEM)입니다. 안정 Release 발행 이벤트에서 값이 없으면 실행이 실패합니다. |
 
-두 값은 Release 발행 이벤트에서 태그를 갱신할 때만 확인합니다. 다른 이벤트로 호출하거나 갱신을 건너뛰는 Release에서는 값이 없어도 실패하지 않습니다.
+두 값은 안정 Release 발행 이벤트에서 태그를 갱신할 때만 확인합니다. 다른 이벤트로 호출하거나 갱신을 건너뛰는 Release에서는 값이 없어도 실패하지 않습니다.
 
 ### 동작
 
-- **처리하는 이벤트:** `release` 이벤트의 `published` 작업만 처리합니다. 수동 실행처럼 다른 이벤트로 호출하면 warning annotation을 남기고, 태그를 바꾸지 않은 채 성공으로 끝납니다. 고정 태그 push와 Release 초안 저장으로는 실행되지 않습니다.
+- **처리하는 이벤트:** Release가 안정 릴리스로 발행될 때 발생하는 `release` 이벤트의 `released` 작업만 처리합니다. 이 이벤트는 안정 Release를 바로 발행할 때, 초안을 안정 Release로 발행할 때, 사전 릴리스를 안정 릴리스로 전환할 때 발생합니다. 고정 태그 push, Release 초안 저장, 사전 릴리스 발행으로는 실행되지 않습니다.
+- **다른 이벤트로 호출한 경우:** 수동 실행이나 `published` 작업처럼 다른 이벤트로 호출하면 warning annotation을 남기고, 태그를 바꾸지 않은 채 성공으로 끝납니다. `published`는 사전 릴리스를 안정 릴리스로 전환할 때 발생하지 않으므로, 호출 워크플로의 트리거는 `types: [released]`로 지정합니다.
 - **건너뛰는 Release:** 사전 릴리스, 그리고 태그가 `vX.Y.Z` 형식이 아닌 Release는 notice annotation만 남기고 태그를 바꾸지 않습니다. 각 자리의 숫자는 앞자리에 0을 붙이지 않아야 합니다. 예를 들어 `v1.02.0`은 형식에 맞지 않습니다.
 - **대상 커밋:** `vX.Y`는 같은 major와 minor에서, `vX`는 같은 major에서 SemVer로 가장 높은 안정 Release의 커밋을 가리킵니다. 발행된 Release 중 초안과 사전 릴리스가 아니고 태그가 `vX.Y.Z` 형식인 Release만 비교합니다. Release를 발행하지 않은 태그는 비교하지 않습니다.
   - 예를 들어 `v1.3.0`을 발행한 뒤 `v1.2.1`을 발행하면, `v1.2`만 `v1.2.1`의 커밋으로 이동하고 `v1`은 `v1.3.0`의 커밋에 남습니다.
