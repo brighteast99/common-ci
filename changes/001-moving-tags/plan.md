@@ -1,7 +1,7 @@
 ---
 id: "001"
 change: ./change.md
-status: done
+status: approved
 ---
 
 # 001 릴리스 이동 태그 구현 계획
@@ -17,8 +17,9 @@ status: done
 ### D-1. 진입점과 이벤트 검증 (FR-4, FR-6, FR-7, FR-9)
 
 - `.github/workflows/move-tags.yml`에 `workflow_call` 진입점을 둡니다. 공용 인터페이스로 대상 저장소나 태그를 입력받지 않고 호출 이벤트의 저장소 및 Release를 사용합니다.
-- 인증 전에 이벤트 이름과 작업 유형을 확인합니다. `release.published` 이외의 호출은 warning annotation을 남기고 정상 종료합니다. 발행 이벤트라도 사전 릴리스이거나 태그가 정확한 `vX.Y.Z` 형식이 아니면 갱신을 건너뜁니다.
-- 이 저장소의 `.github/workflows/release.yml`은 `release: types: [published]`에서 본체를 로컬 경로로 호출합니다. 첫 릴리스에도 이동 태그 없이 호출할 수 있습니다.
+- 인증 전에 이벤트 이름과 작업 유형을 확인합니다. `release.released` 이외의 호출은 warning annotation을 남기고 정상 종료합니다. `release.published`도 이 경우에 해당하므로, 호출 워크플로의 트리거가 잘못되었으면 화면에 경고가 표시됩니다. 태그가 정확한 `vX.Y.Z` 형식이 아니면 갱신을 건너뜁니다.
+- 사전 릴리스 여부의 확인은 유지합니다. `released` 이벤트의 Release는 사전 릴리스가 아니지만, 이벤트 페이로드를 그대로 신뢰하지 않고 FR-4의 제외 조건을 이벤트 단계에서도 한 번 더 적용합니다.
+- 이 저장소의 `.github/workflows/release.yml`은 `release: types: [released]`에서 본체를 `$/` 형식(같은 저장소의 reusable workflow 참조)으로 호출합니다. 첫 릴리스에도 이동 태그 없이 호출할 수 있습니다.
 - 호출 예시와 권한, 오류 처리 방법은 `.github/workflows/README.md`에 작성하고 루트 README 카탈로그에서 링크합니다.
 
 ### D-2. 호출 저장소의 App 인증 (FR-5, FR-7, FR-10)
@@ -58,13 +59,14 @@ status: done
 | AC-4 | 사전 릴리스, 사전 릴리스로 표시된 정식 형식의 태그, 단축 태그 이벤트를 주고 쓰기가 발생하지 않는지 확인합니다. |
 | AC-5 | 검증 저장소에 기존 이동 태그의 갱신을 막는 시험용 ruleset을 App 예외 없이 걸고 실행하여, 실행 실패와 로그에 생성 요청이 없는지 확인합니다. 검수가 끝나면 ruleset을 지웁니다. |
 | AC-6 | 같은 Release 실행을 두 번 수행하고 각 실행 전후에 고정 태그와 이동 태그의 참조를 비교합니다. |
-| AC-10 | 동일 버전의 태그 푸시, 초안 저장, Release 발행 순서대로 실행 기록을 확인합니다. |
+| AC-10 | 동일 버전의 태그 푸시, 초안 저장, 초안을 안정 Release로 발행하는 순서대로 실행 기록을 확인합니다. |
 | AC-11 | 별도 호출 저장소에 App을 설치해 공개 워크플로의 고정 ref로 호출하고, 호출 저장소와 제공 저장소의 태그 참조를 비교합니다. |
 | AC-12 | 더 높은 버전의 태그를 미발행 상태로 두고 낮은 버전을 먼저 발행한 뒤, 높은 버전을 발행하여 각 시점의 참조를 비교합니다. |
 | AC-13 | 시험용 ruleset으로 `v1` 갱신만 막아 한쪽 이동 태그 갱신을 실패시키고 기존 성공 결과를 확인한 뒤, ruleset을 지우고 재실행하여 두 참조를 비교합니다. |
-| AC-14 | `workflow_dispatch`에서 호출하여 warning annotation, 정상 종료, 참조 불변을 확인합니다. |
+| AC-14 | `workflow_dispatch`와 `release: types: [published]`에서 각각 호출하여 warning annotation, 정상 종료, 참조 불변을 확인합니다. |
 | AC-15 | 같은 major 내 두 minor의 Release 실행 세 개를 겹치게 하고, 실행 순서를 바꿔 각 minor와 major의 최종 참조를 비교합니다. |
 | AC-16 | App 자격 증명을 전달하지 않는 호출 워크플로로 Release를 발행하고, 실행 실패와 이동 태그 참조 불변을 확인합니다. |
+| AC-17 | `v1.2.3`을 사전 릴리스로 발행하여 갱신 job이 실행되지 않는지 확인한 뒤, 안정 릴리스로 전환하여 `v1.2`와 `v1`의 참조를 확인합니다. |
 
 ## 위험 요소
 

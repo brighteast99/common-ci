@@ -1,6 +1,6 @@
 ---
 id: "001"
-status: done
+status: approved
 specs: [moving-tags]
 clarify: approved
 ---
@@ -24,10 +24,10 @@ clarify: approved
 | moving-tags | FR-3 | 추가 | major 이동 태그 |
 | moving-tags | FR-4 | 추가 | 발행된 안정 GitHub Release를 기준으로 후보 판별 |
 | moving-tags | FR-5 | 추가 | 태그 부재와 조회·갱신 실패 구분 |
-| moving-tags | FR-6 | 추가 | GitHub Release 발행 시 실행 |
+| moving-tags | FR-6 | 추가 | GitHub Release가 안정 릴리스로 발행될 때 실행(사전 릴리스의 전환 포함) |
 | moving-tags | FR-7 | 추가 | 호출 저장소를 대상으로 하는 reusable workflow |
 | moving-tags | FR-8 | 추가 | 부분 실패 시 성공한 갱신 유지 및 재실행 복구 |
-| moving-tags | FR-9 | 추가 | Release 발행 이외의 호출은 경고 후 종료 |
+| moving-tags | FR-9 | 추가 | 안정 Release 발행 이외의 호출은 경고 후 종료 |
 | moving-tags | FR-10 | 추가 | 전용 App의 설치 토큰으로 이동 태그 쓰기 |
 | moving-tags | NFR-1 | 추가 | 재실행과 고정 태그 보존 |
 | moving-tags | NFR-5 | 추가 | 실행 순서와 관계없이 각 범위의 최신 발행 버전 유지 |
@@ -44,6 +44,7 @@ clarify: approved
 | moving-tags | AC-14 | 추가 | 잘못된 이벤트에서 경고 및 태그 변경 없음 검수 |
 | moving-tags | AC-15 | 추가 | 동시에 발행한 버전들의 이동 태그 검수 |
 | moving-tags | AC-16 | 추가 | App 자격 증명이 없을 때 실패 보고 검수 |
+| moving-tags | AC-17 | 추가 | 사전 릴리스를 안정 릴리스로 전환할 때 갱신 검수 |
 
 ## 범위에서 제외하는 것
 
@@ -67,7 +68,7 @@ clarify: approved
 ### C-3. 호출 이벤트와 인증 범위
 
 - 관점: 범위의 경계
-- 답: Release 발행 외의 경로로 호출되면 warning annotation을 남기고 종료합니다. 외부 호출에서도 호출 저장소에 설치된 전용 App을 사용합니다.
+- 답: 안정 Release 발행 외의 경로로 호출되면 warning annotation을 남기고 종료합니다. 외부 호출에서도 호출 저장소에 설치된 전용 App을 사용합니다.
 - 반영: FR-6, FR-9, FR-10, AC-14
 
 ### C-4. 동시 발행의 결과
@@ -80,11 +81,16 @@ clarify: approved
 
 ### Q-1. 실행 시점 [결정]
 
-- 배경: 고정 태그 생성과 GitHub Release 발행이 서로 다른 시점에 일어날 수 있습니다.
+- 배경: 고정 태그 생성과 GitHub Release 발행이 서로 다른 시점에 일어날 수 있습니다. 또한 Release는 사전 릴리스로 발행한 뒤 안정 릴리스로 전환할 수 있습니다. 검증 저장소에서 확인한 GitHub의 이벤트는 다음과 같습니다.
+  - 안정 Release를 바로 발행: `created`, `published`, `released`
+  - 사전 릴리스로 발행: `created`, `published`, `prereleased`
+  - 사전 릴리스를 안정 릴리스로 전환: `released`만 발생
 - 선택지:
-  - (a) GitHub Release 발행 시 실행합니다. 발행 전에는 이동 태그가 바뀌지 않습니다.
+  - (a) Release가 안정 릴리스로 발행되는 시점(`release.released`)에 실행합니다. 바로 발행할 때와 사전 릴리스를 전환할 때 모두 한 번씩 실행되고, 발행 전에는 이동 태그가 바뀌지 않습니다.
   - (b) 고정 태그 푸시 시 실행합니다. GitHub Release가 없어도 이동 태그를 갱신할 수 있습니다.
-- 결정: (a). 선행 워크플로와 동일하게 GitHub Release가 발행되는 시점에 이동 태그를 갱신합니다.
+  - (c) GitHub Release 발행 시점(`release.published`)에 실행합니다. 사전 릴리스를 안정 릴리스로 전환할 때는 이벤트가 발생하지 않아 이동 태그가 갱신되지 않습니다. 이 공백 때문에 기각했습니다.
+  - (d) `release.published`와 `release.released`를 모두 처리합니다. 전환도 처리하지만, 안정 Release를 바로 발행하면 두 이벤트가 함께 발생하여 같은 갱신이 두 번 실행됩니다. (a)로 같은 범위를 한 번씩 처리할 수 있으므로 기각했습니다.
+- 결정: (a). 소비자에게 제공할 버전은 Release가 안정 릴리스가 되는 시점에 확정되므로, 그 시점에 이동 태그를 갱신합니다.
 - 결정 주체: Donghwan Kim
 
 ### Q-2. 인증 범위 [결정]
