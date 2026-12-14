@@ -1,0 +1,206 @@
+name: Move tags
+
+on:
+  workflow_call:
+    inputs:
+      app-client-id:
+        description: 이동 태그를 쓰는 전용 GitHub App의 Client ID입니다.
+        type: string
+        required: false
+        default: ""
+    secrets:
+      app-private-key:
+        description: 이동 태그를 쓰는 전용 GitHub App의 개인 키입니다.
+        required: false
+
+permissions: {}
+
+jobs:
+  check:
+    name: Check release event
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      should-move: ${{ steps.check.outputs.should-move }}
+      major: ${{ steps.check.outputs.major }}
+      minor: ${{ steps.check.outputs.minor }}
+    steps:
+      # 인증 전 이벤트 확인: 갱신 대상이 아닌 호출은 자격 증명 없이 종료
+      - name: Check event and tag
+        id: check
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_ACTION: ${{ github.event.action }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" != "release" || "$EVENT_ACTION" != "released" ]]; then
+            echo "::warning title=move-tags::이 워크플로는 GitHub Release가 안정 릴리스로 발행되는(release.released) 이벤트에서만 사용할 수 있습니다. 현재 이벤트가 ${EVENT_NAME}${EVENT_ACTION:+.$EVENT_ACTION}이므로 이동 태그를 변경하지 않고 종료합니다."
+            echo "should-move=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$PRERELEASE" == "true" ]]; then
+            echo "::notice title=move-tags::${TAG_NAME} 태그는 사전 릴리스이므로 이동 태그를 갱신하지 않습니다."
+            echo "should-move=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # 안정 릴리스의 고정 태그 vX.Y.Z만 허용
+          # 각 자리의 앞자리 0 불허: SemVer 규칙
+          if [[ ! "$TAG_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::notice title=move-tags::${TAG_NAME} 태그는 vX.Y.Z 형식이 아니므로 이동 태그를 갱신하지 않습니다."
+            echo "should-move=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          {
+            echo "should-move=true"
+            echo "major=${BASH_REMATCH[1]}"
+            echo "minor=${BASH_REMATCH[2]}"
+          } >> "$GITHUB_OUTPUT"
+          echo "${TAG_NAME} 태그를 기준으로 이동 태그 v${BASH_REMATCH[1]}.${BASH_REMATCH[2]}, v${BASH_REMATCH[1]}을 갱신합니다."
+
+  move:
+    name: Move tags
+    needs: check
+    if: needs.check.outputs.should-move == 'true'
+    runs-on: ubuntu-latest
+    # 버전과 무관한 저장소 단위 직렬 실행: 서로 다른 minor의 실행도 같은 major 태그를 갱신
+    # 모든 대기 실행 유지(queue: max): 기본 설정은 대기 실행 하나만 남기고 나머지 취소
+    # 대기 실행의 처리 순서는 결과와 무관: 대상 버전을 실행 시점의 Release 목록으로 재계산
+    concurrency:
+      group: move-tags-${{ github.repository }}
+      queue: max
+    # GITHUB_TOKEN 권한 없음: 태그 쓰기에는 아래에서 발급하는 App 토큰만 사용
+    permissions: {}
+    steps:
+      # 개인 키 값 대신 값의 존재 여부만 셸에 전달
+      - name: Check app credentials
+        shell: bash
+        env:
+          HAS_CLIENT_ID: ${{ inputs.app-client-id != '' }}
+          HAS_PRIVATE_KEY: ${{ secrets.app-private-key != '' }}
+        run: |
+          set -euo pipefail
+
+          missing=()
+          [[ "$HAS_CLIENT_ID" == "true" ]] || missing+=("입력 app-client-id")
+          [[ "$HAS_PRIVATE_KEY" == "true" ]] || missing+=("시크릿 app-private-key")
+
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error title=move-tags::이동 태그를 쓰려면 전용 GitHub App의 자격 증명이 필요합니다. 전달되지 않은 값: ${missing[*]}"
+            exit 1
+          fi
+
+      # 토큰 범위 한정: 호출 저장소 한 곳, Contents 쓰기 권한
+      - name: Create app token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ inputs.app-client-id }}
+          private-key: ${{ secrets.app-private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
+      # 이벤트의 버전: 갱신할 범위의 결정에만 사용
+      # 대상 버전: 실행 시점의 Release 목록으로 재계산
+      # 이전 minor 패치의 늦은 발행이나 오래된 실행의 재실행에도 이동 태그의 후퇴 방지
+      - name: Move tags
+        uses: actions/github-script@v9
+        env:
+          MAJOR: ${{ needs.check.outputs.major }}
+          MINOR: ${{ needs.check.outputs.minor }}
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            const { owner, repo } = context.repo;
+            const major = process.env.MAJOR;
+            const minor = process.env.MINOR;
+            const STABLE_TAG = /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
+
+            // 길이 우선 비교: 앞자리 0이 없는 숫자 문자열의 정밀도 손실 없는 크기 비교
+            const compareNumber = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
+            const compareVersion = (a, b) =>
+              compareNumber(a.major, b.major) || compareNumber(a.minor, b.minor) || compareNumber(a.patch, b.patch);
+
+            // 모든 Release 직접 비교: API의 응답 순서와 Latest 표시는 사용하지 않음
+            const releases = await github.paginate(github.rest.repos.listReleases, { owner, repo, per_page: 100 });
+            let majorTop = null;
+            let minorTop = null;
+            for (const release of releases) {
+              if (release.draft || release.prerelease) continue;
+              const match = STABLE_TAG.exec(release.tag_name);
+              if (!match || match[1] !== major) continue;
+              const version = { tag: release.tag_name, major: match[1], minor: match[2], patch: match[3] };
+              if (!majorTop || compareVersion(version, majorTop) > 0) majorTop = version;
+              if (version.minor === minor && (!minorTop || compareVersion(version, minorTop) > 0)) minorTop = version;
+            }
+
+            // 주석 태그: 태그 객체를 따라가 최종 커밋 확인
+            async function resolveCommit(tag) {
+              const { data: ref } = await github.rest.git.getRef({ owner, repo, ref: `tags/${tag}` });
+              let target = ref.object;
+              while (target.type === 'tag') {
+                const { data: tagObject } = await github.rest.git.getTag({ owner, repo, tag_sha: target.sha });
+                target = tagObject.object;
+              }
+              if (target.type !== 'commit') {
+                throw new Error(`${tag} 태그가 커밋이 아닌 ${target.type} 객체를 가리키므로 이동 태그의 대상으로 사용할 수 없습니다.`);
+              }
+              return target.sha;
+            }
+
+            // 태그별 개별 처리: 한 태그가 실패해도 다른 태그의 갱신은 진행 및 유지
+            const failures = [];
+
+            async function moveTag(name, version) {
+              if (!version) {
+                core.notice(`${name} 범위에 발행된 안정 Release가 없으므로 ${name} 태그를 변경하지 않습니다.`, { title: 'move-tags' });
+                return;
+              }
+
+              let action = `고정 태그 ${version.tag}의 커밋 확인`;
+              try {
+                const sha = await resolveCommit(version.tag);
+
+                // 404만 태그 부재로 판단
+                // 권한 오류와 연결 오류는 실패 처리
+                action = '조회';
+                let current = null;
+                try {
+                  const { data } = await github.rest.git.getRef({ owner, repo, ref: `tags/${name}` });
+                  current = data.object;
+                } catch (error) {
+                  if (error.status !== 404) throw error;
+                }
+
+                if (current === null) {
+                  action = '생성';
+                  await github.rest.git.createRef({ owner, repo, ref: `refs/tags/${name}`, sha });
+                  core.info(`${name} 태그를 ${version.tag}(${sha})에 생성했습니다.`);
+                } else if (current.type === 'commit' && current.sha === sha) {
+                  core.info(`${name} 태그가 이미 ${version.tag}(${sha})를 가리키므로 변경하지 않습니다.`);
+                } else {
+                  // 갱신이 거부되어도 생성으로 대체하지 않음: 태그의 존재는 조회로 이미 확인
+                  action = '갱신';
+                  await github.rest.git.updateRef({ owner, repo, ref: `tags/${name}`, sha, force: true });
+                  core.info(`${name} 태그를 ${current.sha}에서 ${version.tag}(${sha})로 갱신했습니다.`);
+                }
+              } catch (error) {
+                failures.push(name);
+                const status = error.status ? ` (HTTP ${error.status})` : '';
+                core.error(`${name} 태그를 처리하지 못했습니다. 실패한 작업: ${action}${status}. 원인: ${error.message}`, { title: 'move-tags' });
+              }
+            }
+
+            await moveTag(`v${major}.${minor}`, minorTop);
+            await moveTag(`v${major}`, majorTop);
+
+            if (failures.length > 0) {
+              core.setFailed(`이동 태그 ${failures.join(', ')}을(를) 처리하지 못했습니다. 원인을 해소한 뒤 이 실행을 다시 실행하면, 그 시점의 Release 목록을 기준으로 남은 태그를 처리합니다.`);
+            }
