@@ -7,9 +7,8 @@ on:
 permissions: {}
 
 jobs:
-  # 로컬 경로 호출: 이동 태그가 아직 없는 첫 릴리스에서도 동작
   move-tags:
-    uses: ./.github/workflows/move-tags.yml
+    uses: $/.github/workflows/move-tags.yml
     with:
       app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
     secrets:
