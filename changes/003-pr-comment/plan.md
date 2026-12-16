@@ -10,7 +10,7 @@ status: approved
 
 공개 composite action `actions/pr-comment`가 입력을 환경 변수로 넘기고, GitHub 공식 `actions/github-script`에서 같은 디렉터리의 `comment.js`를 불러 실행합니다. `comment.js`는 GitHub REST API로 PR의 코멘트를 조회하고, 본문 앞에 넣은 숨은 마커와 작성자로 관리 코멘트를 골라낸 뒤 생성, 수정, 삭제를 수행합니다. 입력 검증은 API를 호출하기 전에 모두 끝내므로, 잘못된 입력으로는 어떤 코멘트도 바뀌지 않습니다.
 
-`comment.js`는 `github`, `context`, `core`를 인자로 받는 함수로 작성하여, 실제 GitHub 없이 가짜 객체로 모든 수용 기준을 단위 테스트합니다. 단위 테스트의 가짜 객체가 가정하는 사실(입력 전달, 실제 응답의 작성자와 리액션 필드, 실제 수정과 삭제 호출)은 검증용 저장소 `brighteast99/test-repository`의 PR에서 이 저장소의 액션을 커밋 SHA로 호출하여 한 번 확인합니다. 이 레포의 CI는 단위 테스트만 실행합니다.
+`comment.js`는 `github`, `context`, `core`를 인자로 받는 함수로 작성하여, 실제 GitHub 없이 가짜 객체로 모든 수용 기준을 단위 테스트합니다. 단위 테스트의 가짜 객체가 가정하는 사실(입력 전달, 실제 응답의 작성자와 리액션 필드, 실제 수정과 삭제 호출)은 별도의 검증용 저장소에 열어 둔 PR에서 이 저장소의 액션을 호출하여 확인합니다. 이 레포의 CI는 단위 테스트만 실행합니다.
 
 ## 설계 항목
 
@@ -71,7 +71,7 @@ API를 호출하기 전에 다음 순서로 검증하고, 하나라도 맞지 �
 
 ## 검증 방법
 
-단위 테스트는 `tests/pr-comment/`에 두고 `tests/pr-comment/run.sh`로 실행합니다. CI에서는 `.github/workflows/internal-test-actions.yml`의 `test-pr-comment` job이 이 스크립트를 실행합니다. E2E는 검증용 저장소의 PR에서 이 저장소의 액션을 `brighteast99/common-ci/actions/pr-comment@<커밋 SHA>`로 호출하고, 호출 뒤 GitHub API로 PR 코멘트를 조회하여 판정합니다. E2E는 실행 번호가 들어간 키를 쓰고, 끝날 때 그 키의 코멘트를 모두 지웁니다.
+단위 테스트는 `tests/pr-comment/`에 두고 `tests/pr-comment/run.sh`로 실행합니다. CI에서는 `.github/workflows/internal-test-actions.yml`의 `test-pr-comment` job이 이 스크립트를 실행합니다. E2E는 검증용 저장소의 PR에서 이 저장소를 시험할 ref로 체크아웃해 액션을 호출하고, 호출 뒤 GitHub API로 PR 코멘트를 조회하여 판정합니다. E2E는 실행 번호가 들어간 키를 쓰고, 끝날 때 그 키의 코멘트를 모두 지웁니다.
 
 E2E는 한 흐름으로 진행합니다. 파일 본문으로 코멘트를 남기고(작성자가 `github-actions[bot]`인지 확인), 같은 커밋 갱신으로 그 코멘트를 고치고, 👀 리액션을 단 뒤 갱신과 정리를 함께 지정해 다시 호출하고, 마지막으로 전체 삭제를 호출합니다.
 
