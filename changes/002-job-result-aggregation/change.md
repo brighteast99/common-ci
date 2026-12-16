@@ -1,6 +1,6 @@
 ---
 id: "002"
-status: draft
+status: approved
 specs: [job-result-aggregation]
 clarify: draft
 ---
