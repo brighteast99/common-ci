@@ -24,7 +24,7 @@ analyze: passed
   - 완료 조건: 입력이 모두 `env`로 전달되고, `actions/github-script@v9`가 `comment.js`를 실행합니다. `detect-changes` job이 pr-comment 관련 경로나 이 워크플로 파일이 바뀐 PR에서 `pr-comment` 플래그를 `true`로 내고, `test-pr-comment` job이 그때만 `actions/setup-node`로 Node.js 24를 설치한 뒤 `tests/pr-comment/run.sh`를 실행합니다.
   - 검증 방법: `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color`를 실행하여, `$/` 형식에 대한 오류 외에는 보고가 없는지 확인합니다. `grep -n 'inputs\.' actions/pr-comment/action.yml`로 `${{ inputs.* }}`가 `env` 블록에만 있는지 확인합니다. pr-comment NFR-2와 AC-13의 액션 수준 검증이며, 같은 검사를 단위 테스트에도 넣습니다.
   - 선행 작업: T-2
-- [ ] T-4 (D-1, D-3, D-4): 검증용 저장소에서 실제 GitHub 동작을 한 번 확인합니다.
+- [x] T-4 (D-1, D-3, D-4): 검증용 저장소에서 실제 GitHub 동작을 한 번 확인합니다.
   - 대상: `brighteast99/test-repository`의 검증용 브랜치와 PR. 이 저장소에는 파일을 추가하지 않습니다.
   - 완료 조건: 검증용 PR에서 이 저장소의 액션을 커밋 SHA로 호출하여 파일 본문 생성, 같은 커밋 갱신, 👀 리액션 뒤 갱신과 정리, 전체 삭제를 차례로 실행하고 GitHub API로 판정합니다. 끝날 때 `if: always()`인 step에서 시험용 코멘트를 모두 지웁니다.
   - 검증 방법: 검증용 워크플로 실행이 성공하는지, 실행 뒤 PR에 시험용 코멘트가 남지 않는지 확인합니다. pr-comment AC-3, AC-4, AC-5, AC-6, AC-9의 E2E 검증 항목입니다.
@@ -52,19 +52,19 @@ analyze: passed
 
 ## 검수 결과
 
-단위 테스트는 "단위 테스트 실행" 명령으로 실행했고 15개가 모두 통과했습니다. E2E 판정은 검증용 저장소 `brighteast99/test-repository`에서 확인한 뒤 기록합니다.
+단위 테스트는 "단위 테스트 실행" 명령으로 실행했고 15개가 모두 통과했습니다. E2E는 검증용 저장소 `brighteast99/test-repository`의 PR에서 이 저장소의 커밋 `a40f6ab`을 SHA로 호출해 확인했습니다(실행 49898045029, 모든 step 성공, 실행 뒤 남은 코멘트 0개). 첫 실행 49897349034는 검증 조건이 본문 파일 끝의 줄바꿈을 고려하지 않아 실패했고, 조건만 고쳐 다시 실행했습니다.
 
 | AC | 결과 | 근거 |
 | --- | --- | --- |
 | pr-comment AC-1 | 통과 | 단위 테스트 `AC-1` 통과 |
 | pr-comment AC-2 | 통과 | 단위 테스트 `AC-2` 통과 |
-| pr-comment AC-3 | 단위 통과, E2E 대기 | 단위 테스트 `AC-3` 통과 |
-| pr-comment AC-4 | 단위 통과, E2E 대기 | 단위 테스트 `AC-4` 통과 |
-| pr-comment AC-5 | 단위 통과, E2E 대기 | 단위 테스트 `AC-5` 통과 |
-| pr-comment AC-6 | 단위 통과, E2E 대기 | 단위 테스트 `AC-6` 통과 |
+| pr-comment AC-3 | 통과 | 단위 테스트 `AC-3` 통과. E2E: `body-file`로 남긴 코멘트의 본문과 작성자 `github-actions[bot]` 확인 |
+| pr-comment AC-4 | 통과 | 단위 테스트 `AC-4` 통과. E2E: 같은 커밋에서 다시 호출하자 같은 코멘트 ID의 본문이 바뀜 |
+| pr-comment AC-5 | 통과 | 단위 테스트 `AC-5` 통과. E2E: 정리 후 👀가 없는 이전 코멘트가 남지 않음 |
+| pr-comment AC-6 | 통과 | 단위 테스트 `AC-6` 통과. E2E: 전체 삭제 후 👀 코멘트 하나만 남음 |
 | pr-comment AC-7 | 통과 | 단위 테스트 `AC-7` 통과 |
 | pr-comment AC-8 | 통과 | 단위 테스트 `AC-8` 통과 |
-| pr-comment AC-9 | 단위 통과, E2E 대기 | 단위 테스트 `AC-9` 통과 |
+| pr-comment AC-9 | 통과 | 단위 테스트 `AC-9` 통과. E2E: API로 👀를 단 코멘트가 갱신과 정리, 전체 삭제 뒤에도 본문이 바뀌지 않고 남음 |
 | pr-comment AC-10 | 통과 | 단위 테스트 `AC-10` 통과: 70,000자 본문, 열린 코드 블록, 서로게이트 쌍 |
 | pr-comment AC-11 | 통과 | 단위 테스트 `AC-11` 통과: `push`, `pull_request_target`, 일부 삭제 실패 |
 | pr-comment AC-12 | 통과 | 단위 테스트 `AC-12` 통과: 코멘트 151개 |
