@@ -32,6 +32,10 @@ clarify: draft
 | job-result-aggregation | FR-6 | 추가 | 허용 목록의 구분자와 기본값 |
 | job-result-aggregation | FR-7 | 추가 | 로그, 실행 요약, error annotation으로 판정 근거 표시 |
 | job-result-aggregation | FR-8 | 추가 | 잘못된 결과 맵 입력은 판정 없이 실패 |
+| job-result-aggregation | FR-9 | 추가 | 허용 목록에 집계 대상이 아닌 이름이 있으면 경고 후 판정 계속 |
+| job-result-aggregation | FR-10 | 추가 | FR-9의 이름을 PR 코멘트 하나로 안내 |
+| job-result-aggregation | FR-11 | 추가 | FR-9의 이름이 없어지면 안내 코멘트 삭제 |
+| job-result-aggregation | FR-12 | 추가 | 코멘트 작업은 판정에 영향을 주지 않고, `pull_request` 이벤트에서만 수행 |
 | job-result-aggregation | NFR-1 | 추가 | 입력값이 명령으로 실행되거나 해석되지 않음 |
 | job-result-aggregation | AC-1 | 추가 | 모두 성공한 경우 검수 |
 | job-result-aggregation | AC-2 | 추가 | skip 허용 검수 |
@@ -42,32 +46,38 @@ clarify: draft
 | job-result-aggregation | AC-7 | 추가 | 판정 근거 표시 검수 |
 | job-result-aggregation | AC-8 | 추가 | 잘못된 결과 맵 입력 검수 |
 | job-result-aggregation | AC-9 | 추가 | 입력값 인젝션 검수 |
+| job-result-aggregation | AC-10 | 추가 | 집계 대상이 아닌 이름의 경고와 판정 검수 |
+| job-result-aggregation | AC-11 | 추가 | 재실행 시 안내 코멘트가 하나만 남는지 검수 |
+| job-result-aggregation | AC-12 | 추가 | 설정을 고친 뒤 안내 코멘트 삭제 검수 |
+| job-result-aggregation | AC-13 | 추가 | 권한이 없거나 PR이 아닌 이벤트에서 판정 유지 검수 |
 
 ## 범위에서 제외하는 것
 
 - 이 레포 자체의 PR 게이트 워크플로는 이번 변경에서 만들지 않습니다. lint와 보안 검사 부품을 옮긴 뒤 별도 변경에서 구성합니다.
 - 매트릭스 job의 특정 조합만 허용하는 기능은 다루지 않습니다. 매트릭스 job은 `needs`에서 job 하나의 결과로 합쳐져 보이기 때문입니다.
 - 브랜치 보호와 ruleset 설정은 소비 레포가 직접 합니다.
+- FR-10과 FR-11이 사용할 PR 코멘트 부품은 이 변경에서 만들지 않습니다. 그 부품은 별도 변경에서 추가하고, 이 변경의 구현은 그 부품이 main에 반영된 뒤 진행합니다.
 
 ## clarify
 
 ## 의사결정
 
-### Q-1. 공개 이름 [미결]
+### Q-1. 공개 이름 [결정]
 
-- 배경: 액션 디렉터리 이름이 곧 공개 경로이므로, 나중에 바꾸면 breaking change가 됩니다. 원래 회사 레포에서는 `alls-green`이라는 이름과 `jobs`, `allowed-skips`, `allowed-failures` 입력을 썼고, 이 이름과 입력은 `re-actors/alls-green`과 같습니다.
+- 배경: 액션 디렉터리 이름이 곧 공개 경로이므로, 나중에 바꾸면 breaking change가 됩니다. 같은 목적의 서드파티 액션 `re-actors/alls-green`은 `alls-green`이라는 이름과 `jobs`, `allowed-skips`, `allowed-failures` 입력을 씁니다.
 - 선택지:
-  - (a) `alls-green`과 같은 입력 이름을 유지합니다. 이미 `re-actors/alls-green`을 쓰는 사용자는 `uses:` 줄만 바꿔서 옮길 수 있습니다. 대신 서드파티 액션과 이름이 같아서 저장소를 처음 보는 사람이 두 액션을 구분하기 어렵습니다.
-  - (b) 동작을 드러내는 새 이름(예: `require-jobs`, `aggregate-jobs`)을 쓰고, 입력 이름은 그대로 둡니다. 서드파티 액션과 구분되지만, 옮길 때 `uses:` 경로를 새 이름으로 바꿔야 합니다.
-- 결정:
-- 결정 주체:
+  - (a) `alls-green`이라는 이름과 같은 입력 이름을 씁니다. `re-actors/alls-green`을 쓰던 사용자는 `uses:` 줄만 바꿔서 옮길 수 있습니다. 서드파티 액션과 이름이 같아서 저장소를 처음 보는 사람이 두 액션을 구분하기 어렵기 때문에 기각했습니다.
+  - (b) 동작을 드러내는 새 이름 `check-needs`를 쓰고, 입력 이름은 그대로 둡니다. 서드파티 액션과 구분되며, 옮길 때는 `uses:` 경로를 새 이름으로 바꿔야 합니다. 다른 후보로 `require-jobs`, `jobs-gate`, `aggregate-results`, `all-jobs-passed`를 검토했습니다.
+- 결정: (b). `needs` 결과를 검사한다는 동작이 이름에 그대로 드러나고, 서드파티 액션과 구분됩니다.
+- 결정 주체: Donghwan Kim
 
-### Q-2. 허용 목록에 집계 대상이 아닌 이름이 있을 때 [미결]
+### Q-2. 허용 목록에 집계 대상이 아닌 이름이 있을 때 [결정]
 
-- 배경: 허용 목록에 오타가 있거나, job 이름을 바꾸고 목록을 고치지 않으면, 목록에 집계 대상이 아닌 이름이 남습니다. `needs`의 결과 맵에는 건너뛴 job을 포함한 모든 집계 대상 job이 항상 들어 있으므로, 정상적인 설정에서는 이런 이름이 생기지 않습니다.
+- 배경: 허용 목록에 오타가 있거나, job 이름을 바꾸고 목록을 고치지 않으면, 목록에 집계 대상이 아닌 이름이 남습니다. 이때 허용하려던 job이 실제로는 허용되지 않아 집계 job이 실패할 수 있습니다. `needs`의 결과 맵에는 건너뛴 job을 포함한 모든 집계 대상 job이 항상 들어 있으므로, 정상적인 설정에서는 이런 이름이 생기지 않습니다.
 - 선택지:
-  - (a) 판정하지 않고 집계 job을 실패시킵니다. 설정 오류를 바로 발견할 수 있고, 정상 설정에서 잘못 실패하는 경우가 없습니다.
-  - (b) warning annotation을 남기고 판정을 계속합니다. 머지는 막지 않지만, 경고를 보지 못하면 오래된 항목이 계속 남습니다.
-  - (c) 아무것도 표시하지 않고 무시합니다. 원래 회사 레포의 동작입니다. 허용하려던 job이 실제로 허용되지 않아도 원인을 알기 어렵습니다.
-- 결정:
-- 결정 주체:
+  - (a) 판정하지 않고 집계 job을 실패시킵니다. 설정 오류를 바로 발견할 수 있지만, 머지를 막는 정도의 오류는 아니라고 보아 기각했습니다.
+  - (b) warning annotation을 남기고 판정을 계속합니다. 머지는 막지 않지만, 실행 화면을 열지 않으면 경고를 보지 못할 수 있습니다.
+  - (c) (b)에 더해 PR 코멘트로도 알립니다. PR 화면에서 바로 보이며, PR 코멘트 부품이 먼저 필요합니다.
+  - (d) 아무것도 표시하지 않고 무시합니다. 허용하려던 job이 실제로 허용되지 않아도 원인을 알기 어려워 기각했습니다.
+- 결정: (c). 머지는 막지 않으면서, PR 작성자가 PR 화면에서 설정 오류를 바로 확인할 수 있습니다.
+- 결정 주체: Donghwan Kim
