@@ -30,6 +30,7 @@ jobs:
 
 | 이름 | 설명 |
 | ---- | ---- |
+| [pr-comment](actions/pr-comment/README.md) | PR에 코멘트를 남깁니다. key로 구분한 이전 코멘트를 고치거나 지울 수 있습니다. |
 
 ### Reusable workflows
 

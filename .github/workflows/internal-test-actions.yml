@@ -1,0 +1,60 @@
+name: internal-test-actions
+
+# 공개 액션의 동작을 머지 전에 검증
+# 대상별 변경 판정: detect-changes가 대상마다 플래그를 내고, 바뀐 대상의 job만 실행
+# paths 필터 미사용: 워크플로 단위 필터는 관련 없는 PR에서 체크를 보고하지 않아 required check 대기 유발
+# 트리거: pr-gate 이관 전까지 pull_request로 직접 실행, 이관 시 workflow_call로 전환
+# 실제 GitHub API 동작 확인 미포함: 변경 시 검증용 저장소에서 별도 확인
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      pr-comment: ${{ steps.scan.outputs.pr-comment }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # 대상별 경로 패턴: 이 워크플로 파일이 바뀌면 모든 대상 실행
+      - id: scan
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          changed=$(git diff --name-only "$BASE_SHA"...HEAD)
+          self='^\.github/workflows/internal-test-actions\.yml$'
+
+          flag() {
+            if grep -qE "$1|$self" <<< "$changed"; then echo true; else echo false; fi
+          }
+
+          echo "pr-comment=$(flag '^(actions|tests)/pr-comment/')" >> "$GITHUB_OUTPUT"
+
+  test-pr-comment:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.pr-comment == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # github-script@v9의 실행 환경과 같은 메이저 버전
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - run: tests/pr-comment/run.sh
+        shell: bash

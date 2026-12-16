@@ -1,0 +1,59 @@
+name: pr-comment
+description: >
+  PR 코멘트 작성. key로 구분한 이전 코멘트 수정·삭제 가능, 👀 리액션이 달린 코멘트 보존
+
+inputs:
+  key:
+    description: 코멘트 식별자. 영문, 숫자, `.`, `_`, `/`, `-`만 사용 가능
+    required: true
+  body:
+    description: 코멘트 본문(Markdown). body-file과 함께 지정 불가
+    required: false
+    default: ""
+  body-file:
+    description: 코멘트 본문 파일 경로. body와 함께 지정 불가
+    required: false
+    default: ""
+  upsert:
+    description: >
+      none이면 항상 새 코멘트, same-commit이면 현재 커밋에서 남긴 같은 key의 가장 최근 코멘트 수정(없으면 생성)
+    required: false
+    default: none
+  delete-previous:
+    description: true이면 코멘트를 남긴 뒤 같은 key의 나머지 코멘트 삭제
+    required: false
+    default: "false"
+  clear:
+    description: true이면 코멘트를 남기지 않고 같은 key의 코멘트를 모두 삭제. body, body-file과 함께 지정 불가
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    # 입력은 env로만 전달: 스크립트 본문에 표현식을 넣지 않아 입력값이 코드로 해석되지 않음
+    # 변수 접두사 PR_COMMENT_: github-script가 자기 입력으로 읽는 INPUT_* 이름과의 충돌 방지
+    - uses: actions/github-script@v9
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        PR_COMMENT_KEY: ${{ inputs.key }}
+        PR_COMMENT_BODY: ${{ inputs.body }}
+        PR_COMMENT_BODY_FILE: ${{ inputs.body-file }}
+        PR_COMMENT_UPSERT: ${{ inputs.upsert }}
+        PR_COMMENT_DELETE_PREVIOUS: ${{ inputs.delete-previous }}
+        PR_COMMENT_CLEAR: ${{ inputs.clear }}
+      with:
+        github-token: ${{ github.token }}
+        script: |
+          const run = require(`${process.env.ACTION_PATH}/comment.js`);
+          await run({
+            github, context, core,
+            inputs: {
+              key: process.env.PR_COMMENT_KEY,
+              body: process.env.PR_COMMENT_BODY,
+              bodyFile: process.env.PR_COMMENT_BODY_FILE,
+              upsert: process.env.PR_COMMENT_UPSERT,
+              deletePrevious: process.env.PR_COMMENT_DELETE_PREVIOUS,
+              clear: process.env.PR_COMMENT_CLEAR,
+            },
+          });
