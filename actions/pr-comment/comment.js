@@ -1,7 +1,7 @@
 // pr-comment 본체: action.yml의 github-script가 require로 실행
 //
 // - 관리 코멘트 식별: 본문 첫 줄의 `<!-- pr-comment:<key>:<head sha> -->` 마커와 작성자 github-actions[bot]
-// - 쓰기 순서: 입력 검증 → (빈 본문이면 경고 후 종료) → 코멘트 조회 → 전체 삭제 또는 생성·수정 → 이전 코멘트 정리
+// - 쓰기 순서: 입력 검증 → (빈 본문이면 notice 후 종료) → 코멘트 조회 → 전체 삭제 또는 생성·수정 → 이전 코멘트 정리
 // - 👀 리액션이 달린 관리 코멘트: 수정·삭제 대상에서 제외
 'use strict';
 
@@ -97,7 +97,7 @@ async function run({ github, context, core, inputs, readFile, exists }) {
 
   // 빈 본문: 본문 생성 실패로 마지막 정상 코멘트가 지워지지 않도록 아무것도 변경하지 않음
   if (!clear && !content.trim()) {
-    core.warning(`본문이 비어 있어 코멘트를 변경하지 않았습니다. key: ${key}`);
+    core.notice(`본문이 비어 있어 코멘트를 변경하지 않았습니다. key: ${key}`);
     return;
   }
 

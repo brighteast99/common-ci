@@ -54,12 +54,13 @@ function fakeGithub(initial = [], { failDelete = [], failCreate = false } = {}) 
 }
 
 function fakeCore() {
-  const log = { failed: null, warnings: [], info: [] };
+  const log = { failed: null, warnings: [], notices: [], info: [] };
   return {
     log,
     core: {
       setFailed: m => { log.failed = m; },
       warning: m => { log.warnings.push(m); },
+      notice: m => { log.notices.push(m); },
       info: m => { log.info.push(m); },
     },
   };
@@ -154,10 +155,11 @@ test('AC-6: 전체 삭제는 다른 입력과 관계없이 모두 삭제, 본문
   assert.equal(ofKey(bad.comments, 'k').length, 2);
 });
 
-test('AC-7: 공백 본문은 경고만 남기고 아무것도 바꾸지 않음', async () => {
+test('AC-7: 공백 본문은 notice만 남기고 아무것도 바꾸지 않음', async () => {
   const r = await call({ initial: [{ id: 1, body: `${marker('k')}\na` }], over: { body: '  \n ', deletePrevious: 'true' } });
   assert.equal(r.log.failed, null);
-  assert.equal(r.log.warnings.length, 1);
+  assert.equal(r.log.notices.length, 1);
+  assert.equal(r.log.warnings.length, 0);
   assert.equal(r.calls.paginate + r.calls.create + r.calls.delete, 0);
   assert.equal(r.comments.length, 1);
 });

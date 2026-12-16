@@ -32,7 +32,7 @@ job 결과 집계 기능(change 002)은 허용 목록의 설정 오류를 PR 코
 | pr-comment | FR-5 | 추가 | 같은 커밋의 코멘트 갱신 |
 | pr-comment | FR-6 | 추가 | 같은 키의 이전 코멘트 정리 |
 | pr-comment | FR-7 | 추가 | 같은 키의 코멘트 전체 삭제 |
-| pr-comment | FR-8 | 추가 | 빈 본문은 경고만 남기고 아무것도 바꾸지 않음 |
+| pr-comment | FR-8 | 추가 | 빈 본문은 알림(notice)만 남기고 아무것도 바꾸지 않음 |
 | pr-comment | FR-9 | 추가 | 관리 코멘트만 수정과 삭제 대상 |
 | pr-comment | FR-10 | 추가 | 👀 리액션이 달린 코멘트 보호 |
 | pr-comment | FR-11 | 추가 | 정리 모드에서 보존 방법 안내 |
