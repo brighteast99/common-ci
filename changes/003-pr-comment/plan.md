@@ -1,7 +1,7 @@
 ---
 id: "003"
 change: ./change.md
-status: approved
+status: done
 ---
 
 # 003 PR 코멘트 구현 계획

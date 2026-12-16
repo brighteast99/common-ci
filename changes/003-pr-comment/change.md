@@ -1,6 +1,6 @@
 ---
 id: "003"
-status: approved
+status: done
 specs: [pr-comment]
 clarify: approved
 ---
