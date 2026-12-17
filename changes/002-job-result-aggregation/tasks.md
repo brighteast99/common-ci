@@ -24,7 +24,7 @@ analyze: passed
   - 완료 조건: 성공, 실패, 건너뜀, 취소되는 job을 둔 검증 워크플로에서 집계 job을 여러 설정으로 호출하고, 집계 job의 결과와 annotation, PR 코멘트를 GitHub API로 조회하여 판정합니다. 끝날 때 `if: always()`인 job에서 시험용 코멘트를 정리합니다.
   - 검증 방법: job-result-aggregation AC-1, AC-2, AC-3, AC-7, AC-8, AC-9, AC-11, AC-12, AC-13, AC-14의 E2E 검증 항목이 모두 기대대로 나오는지 확인합니다. 실제 `toJSON(needs)` 형식, composite action 안의 `$/` 참조, `continue-on-error` 동작도 이 실행으로 확인합니다.
   - 선행 작업: T-2
-- [ ] T-4 (D-6): 매뉴얼과 카탈로그를 작성합니다.
+- [x] T-4 (D-6): 매뉴얼과 카탈로그를 작성합니다.
   - 대상 파일: `actions/check-needs/README.md`, `README.md`
   - 완료 조건: 매뉴얼에 사용 예시(`if: always()`와 `jobs: ${{ toJSON(needs) }}` 포함), 입력, 필요한 권한, 판정 규칙, 안내 코멘트와 key가 겹치는 구성, fork PR의 동작, 실패 조건, `re-actors/alls-green`에서 옮기는 방법이 있습니다. 루트 카탈로그에 check-needs 행이 있고 매뉴얼로 링크됩니다.
   - 검증 방법: 매뉴얼의 입력 표를 `action.yml`의 입력 목록과 비교하여 이름, 기본값, 필수 여부가 같은지 확인합니다. 카탈로그 링크 경로의 파일이 있는지 확인합니다.

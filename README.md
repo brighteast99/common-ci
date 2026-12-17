@@ -30,6 +30,7 @@ jobs:
 
 | 이름 | 설명 |
 | ---- | ---- |
+| [check-needs](actions/check-needs/README.md) | `needs`에 나열한 job의 결과를 판정합니다. 건너뛰거나 실패해도 되는 job은 허용 목록으로 지정합니다. |
 | [pr-comment](actions/pr-comment/README.md) | PR에 코멘트를 남깁니다. key로 구분한 이전 코멘트를 고치거나 지울 수 있습니다. |
 
 ### Reusable workflows
