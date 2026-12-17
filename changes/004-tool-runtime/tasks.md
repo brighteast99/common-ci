@@ -24,7 +24,7 @@ analyze: passed
   - 완료 조건: setup-mise 매뉴얼에 사용 예시, 설치되는 mise 버전, 호출 레포의 도구를 설치하지 않는다는 점, 이후 step에서 도구를 실행하는 방법, GitHub API 호출 한도를 피하려고 `GITHUB_TOKEN`을 넘기는 방법이 있습니다. 루트 카탈로그에 setup-mise 행이 있고, AGENTS.md의 "도구 실행 헬퍼" 행이 쉼표로 여러 키를 받는 호출 형식을 설명합니다. 문서에 검증용 저장소 이름을 쓰지 않습니다.
   - 검증 방법: 매뉴얼의 사용 예시가 `action.yml`의 실제 동작(입력 없음)과 맞는지 읽어서 확인합니다. `grep -rn 'test-repository' README.md AGENTS.md actions/`의 결과가 없습니다.
   - 선행 작업: T-2
-- [ ] T-4 (D-3): Windows Git Bash에서 실행 헬퍼를 수동으로 확인합니다.
+- [x] T-4 (D-3): Windows Git Bash에서 실행 헬퍼를 수동으로 확인합니다.
   - 대상: 사용자의 Windows PC. 파일은 바꾸지 않습니다.
   - 완료 조건: mise를 설치한 Git Bash에서 테스트 스크립트의 AC-1, AC-3, AC-5 항목이 통과합니다. 실패하면 plan의 `cygpath` 처리를 조정한 뒤 T-1의 검증을 다시 실행합니다.
   - 검증 방법: Git Bash에서 `bash tests/tool-runtime/run.sh`를 실행합니다. tool-runtime AC-13. PC에 mise를 설치하는 일은 사용자가 결정하므로, 실행 전에 확인을 받습니다.
