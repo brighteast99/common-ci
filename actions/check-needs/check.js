@@ -98,14 +98,14 @@ function commentBody(title, where, problem) {
 }
 
 function invalidBody(where, error) {
-  return commentBody('❌ check-needs: 결과 맵 입력 오류', where, [
+  return commentBody('❌ [check-needs] 결과 맵 입력 오류', where, [
     '`jobs`에는 `${{ toJSON(needs) }}`를 넘겨야 합니다.',
     ...fenced([error]),
   ]);
 }
 
 function unknownBody(where, unknown) {
-  return commentBody('⚠️ check-needs: 허용 목록 확인 필요', where, unknown.flatMap(u => [
+  return commentBody('⚠️ [check-needs] 허용 목록 확인 필요', where, unknown.flatMap(u => [
     `\`${u.input}\`에 \`needs\`에 포함되지 않은 항목이 있습니다.`,
     ...fenced(u.names),
   ]));
