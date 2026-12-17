@@ -75,28 +75,36 @@ function judge(result, name, allowed) {
   return { passed: false, reason: `${list.input}에 없음` };
 }
 
-function invalidBody(context, error) {
+// 안내 코멘트: 제목, 위치(워크플로와 job을 한 줄씩), 문제 문장과 입력값 블록
+const pre = lines => `<pre>${lines.map(escapeHtml).join('\n')}</pre>`;
+
+function commentBody(title, where, problem) {
   return [
-    '### check-needs: 결과 맵 입력 오류',
+    `### ${title}`,
     '',
-    `${context}의 \`jobs\` 입력을 해석하지 못해 job 결과를 판정하지 못했습니다.`,
+    // 줄 끝 공백 두 칸: 같은 문단 안에서 줄바꿈
+    `워크플로: ${code(where.workflow)}  `,
+    `job: ${code(where.job)}`,
     '',
-    `- 원인: ${code(error)}`,
-    '',
-    '집계 job의 `needs`에 집계 대상 job을 나열하고, `jobs` 입력에 `${{ toJSON(needs) }}`를 넘깁니다.',
+    ...problem,
   ].join('\n');
 }
 
-function unknownBody(context, unknown) {
-  return [
-    '### check-needs: 허용 목록 확인 필요',
+function invalidBody(where, error) {
+  return commentBody('❌ check-needs: 결과 맵 입력 오류', where, [
+    '`jobs`에는 `${{ toJSON(needs) }}`를 넘겨야 합니다.',
     '',
-    `${context}의 허용 목록에 집계 대상이 아닌 이름이 있습니다. 이 이름은 판정에 쓰이지 않습니다.`,
+    pre([error]),
+  ]);
+}
+
+function unknownBody(where, unknown) {
+  return commentBody('⚠️ check-needs: 허용 목록 확인 필요', where, unknown.flatMap((u, i) => [
+    ...(i > 0 ? [''] : []),
+    `\`${u.input}\`에 \`needs\`에 포함되지 않은 항목이 있습니다.`,
     '',
-    ...unknown.map(u => `- \`${u.input}\`: ${u.names.map(code).join(', ')}`),
-    '',
-    '집계 job의 `needs`에 나열한 job ID와 맞게 이름을 고치거나, 목록에서 지웁니다.',
-  ].join('\n');
+    pre(u.names),
+  ]));
 }
 
 /**
@@ -109,7 +117,7 @@ function unknownBody(context, unknown) {
  */
 async function run({ core, inputs, workflowRef, job, newToken }) {
   const key = buildKey(workflowRef, job);
-  const where = `워크플로 ${code(key.split('/').slice(1, -1).join('/'))}의 집계 job ${code(job || '')}`;
+  const where = { workflow: key.split('/').slice(1, -1).join('/'), job: job || '' };
   core.setOutput('comment-key', key);
 
   const parsed = parseJobs(inputs.jobs);
