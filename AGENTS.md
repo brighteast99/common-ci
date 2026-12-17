@@ -35,7 +35,7 @@ reusable workflow, composite action, pre-commit hook을 추가하거나 동작�
 | 파일 | 위치 | 역할 |
 | --- | --- | --- |
 | 도구 버전 고정 | 루트의 `mise.toml` | 부품이 실행하는 도구의 버전을 한곳에 정의합니다. 로컬 훅과 CI는 모두 이 파일에 정의된 버전을 사용합니다. 도구는 체크섬과 서명을 검증하는 aqua 백엔드(`aqua:<owner>/<repo>`)로 지정하고, aqua 레지스트리에 없는 도구만 다른 백엔드를 사용하되 그 이유를 주석으로 남깁니다. |
-| 도구 실행 헬퍼 | `scripts/run.sh` | `mise.toml`에 고정한 버전으로 도구를 실행합니다. `mise --no-config`로 실행하므로 소비 레포의 mise 설정은 읽지 않습니다. |
+| 도구 실행 헬퍼 | `scripts/run.sh` | `mise.toml`에 고정한 버전으로 도구를 실행합니다. 호출 형식은 `scripts/run.sh <도구 키>[,<도구 키>...] <명령> [인자...]`이고, 도구 키는 `mise.toml`의 키입니다. `mise --no-config`로 실행하므로 소비 레포와 사용자 전역의 mise 설정은 읽지 않습니다. |
 | 부품 스크립트 | `scripts/<name>/` | 액션과 훅이 함께 사용하는 로직, 그리고 도구 버전과 설정을 강제하는 훅 래퍼를 둡니다. pre-commit hook의 `entry`와 composite action이 이 스크립트를 실행합니다. |
 | 기본 설정 | `defaults/` | 부품이 소비 레포의 설정 대신 적용하는 도구 설정 파일(예: yamllint, zizmor, commitlint 설정)을 둡니다. |
 | 테스트 | `tests/<name>/` | 부품의 동작을 검증하는 픽스처와 테스트 스크립트를 둡니다. 이 레포의 CI가 실행합니다. |

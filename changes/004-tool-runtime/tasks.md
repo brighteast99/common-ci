@@ -19,7 +19,7 @@ analyze: passed
   - 완료 조건: 준비 액션이 plan D-4대로 고정 버전을 확인하고 필요할 때만 `jdx/mise-action`을 실행합니다. `test-tool-runtime` job이 작업 디렉터리에 픽스처 `mise.toml`을 만든 뒤 준비 액션을 두 번 호출하고, mise 버전과 설치되지 않은 도구를 확인한 다음 헬퍼 테스트를 실행합니다.
   - 검증 방법: `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color`에서 `$/` 형식에 대한 오류 외에 보고가 없습니다. `grep -n 'inputs\.' actions/setup-mise/action.yml`의 결과가 없습니다. 실제 실행은 PR의 CI에서 확인합니다: tool-runtime AC-7, AC-8, AC-11, AC-12, 그리고 T-1의 AC를 Linux 러너에서 다시 확인합니다.
   - 선행 작업: T-1
-- [ ] T-3 (D-5): 매뉴얼, 카탈로그, AGENTS.md를 갱신합니다.
+- [x] T-3 (D-5): 매뉴얼, 카탈로그, AGENTS.md를 갱신합니다.
   - 대상 파일: `actions/setup-mise/README.md`, `README.md`, `AGENTS.md`
   - 완료 조건: setup-mise 매뉴얼에 사용 예시, 설치되는 mise 버전, 호출 레포의 도구를 설치하지 않는다는 점, 이후 step에서 도구를 실행하는 방법, GitHub API 호출 한도를 피하려고 `GITHUB_TOKEN`을 넘기는 방법이 있습니다. 루트 카탈로그에 setup-mise 행이 있고, AGENTS.md의 "도구 실행 헬퍼" 행이 쉼표로 여러 키를 받는 호출 형식을 설명합니다. 문서에 검증용 저장소 이름을 쓰지 않습니다.
   - 검증 방법: 매뉴얼의 사용 예시가 `action.yml`의 실제 동작(입력 없음)과 맞는지 읽어서 확인합니다. `grep -rn 'test-repository' README.md AGENTS.md actions/`의 결과가 없습니다.
