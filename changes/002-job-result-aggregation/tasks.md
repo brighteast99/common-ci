@@ -9,7 +9,7 @@ analyze: passed
 
 단위 테스트는 `docker run --rm -v "$PWD:/w" -w /w node:24-alpine sh tests/check-needs/run.sh`로 실행합니다. CI와 같은 Node.js 메이저 버전을 쓰기 위해서입니다. 아래에서는 이 명령을 "단위 테스트 실행"이라고 부릅니다.
 
-- [ ] T-1 (D-2, D-3, D-4, D-5): 결과 맵 검증, 판정, 판정 근거 표시, 코멘트 key와 본문 생성을 구현하고 단위 테스트를 작성합니다.
+- [x] T-1 (D-2, D-3, D-4, D-5): 결과 맵 검증, 판정, 판정 근거 표시, 코멘트 key와 본문 생성을 구현하고 단위 테스트를 작성합니다.
   - 대상 파일: `actions/check-needs/check.js`, `tests/check-needs/check.test.js`, `tests/check-needs/run.sh`
   - 완료 조건: `check.js`가 `{ core, inputs, workflowRef, job }`를 받아 `verdict`, `comment-body`, `comment-key` 출력을 설정하는 함수를 내보냅니다. 판정이 실패하거나 입력이 잘못되어도 함수는 오류를 던지지 않습니다. 가짜 `core`로 작성한 테스트가 모두 통과합니다.
   - 검증 방법: 단위 테스트 실행. job-result-aggregation AC-1부터 AC-10과 AC-14의 단위 검증 항목을 테스트 케이스로 작성하고 모두 통과하는지 확인합니다.
