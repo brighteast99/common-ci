@@ -20,8 +20,8 @@ analyze: passed
   - 검증 방법: `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color`를 실행하여 `$/` 형식에 대한 오류 외에는 보고가 없는지 확인합니다. 단위 테스트 실행으로 action.yml 정적 검사를 확인합니다. job-result-aggregation AC-9의 액션 수준 검증입니다.
   - 선행 작업: T-1
 - [ ] T-3 (D-1, D-4, D-5): 검증용 저장소에서 실제 GitHub 동작을 확인합니다.
-  - 대상: 별도의 검증용 저장소에 둔 check-needs 전용 브랜치와 상시 PR. 시험할 이 저장소의 ref는 Actions 변수로 주입합니다. 이 저장소에는 파일을 추가하지 않습니다.
-  - 완료 조건: 성공, 실패, 건너뜀, 취소되는 job을 둔 검증 워크플로에서 집계 job을 여러 설정으로 호출하고, 집계 job의 결과와 annotation, PR 코멘트를 GitHub API로 조회하여 판정합니다. 끝날 때 `if: always()`인 job에서 시험용 코멘트를 정리합니다.
+  - 대상: 별도의 검증용 저장소에 둔 check-needs 전용 브랜치와 상시 PR. 시험할 이 저장소의 ref는 검증 워크플로의 `uses:`에 직접 적습니다. 이 저장소에는 파일을 추가하지 않습니다.
+  - 완료 조건: 성공, 실패, 건너뜀, 취소되는 job을 둔 검증 워크플로에서 집계 job을 여러 설정으로 호출하고, 집계 job의 결과와 annotation, PR 코멘트를 GitHub API로 조회하여 검증용 PR 본문의 job별 기대 결과와 비교합니다. 설정을 바꿔야 하는 시나리오는 커밋을 차례로 push하여 확인하고, 마지막에 처음 설정으로 되돌립니다. 실행 뒤 PR에 남는 안내 코멘트도 기대 결과에 포함하므로 지우지 않습니다.
   - 검증 방법: job-result-aggregation AC-1, AC-2, AC-3, AC-7, AC-8, AC-9, AC-11, AC-12, AC-13, AC-14의 E2E 검증 항목이 모두 기대대로 나오는지 확인합니다. 실제 `toJSON(needs)` 형식, composite action 안의 `$/` 참조, `continue-on-error` 동작도 이 실행으로 확인합니다.
   - 선행 작업: T-2
 - [x] T-4 (D-6): 매뉴얼과 카탈로그를 작성합니다.
@@ -45,5 +45,7 @@ analyze: passed
 
 - `change.md`의 "범위에서 제외하는 것"에 PR 코멘트 부품을 이 변경에서 만들지 않는다는 항목이 있습니다. 그 부품은 change 003으로 main에 반영되었으므로 구현 조건은 이미 충족되었고, 내용도 여전히 사실이므로 고치지 않습니다.
 - D-4의 `::stop-commands::` 구간에서는 annotation 명령도 해석되지 않습니다. 구현에서는 job별 로그를 이 구간 안에서 쓰고, annotation은 구간을 해제한 뒤 남깁니다.
+- T-3의 검증 방식(ref 지정, 시나리오 전환, 코멘트 처리)을 plan의 검증 방법과 함께 실제 진행 방식에 맞게 고친 뒤 다시 점검했습니다. 위 표의 결과는 바뀌지 않습니다.
+- AC-13의 권한 없는 실행에서는 warning 외에 pr-comment 내부의 error annotation이 하나 더 표시됩니다. 집계 job이 성공하므로 FR-12의 판정 유지는 만족하며, 이 annotation은 매뉴얼에 적습니다. 없애려면 pr-comment를 고쳐야 하므로 별도 변경으로 다룹니다.
 
 ## 검수 결과

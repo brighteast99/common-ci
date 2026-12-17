@@ -76,7 +76,7 @@ status: approved
 
 단위 테스트는 `tests/check-needs/`에 두고 `tests/check-needs/run.sh`로 실행합니다. CI에서는 `internal-test-actions.yml`의 `test-check-needs` job이 이 스크립트를 실행합니다.
 
-E2E는 별도의 검증용 저장소에 check-needs 전용 브랜치와 상시 PR을 두고, 시험할 이 저장소의 ref를 Actions 변수로 주입하여 실행합니다. 검증 워크플로는 일부러 성공, 실패, 건너뜀, 취소되는 job을 두고 집계 job을 여러 설정으로 호출한 뒤, job 결과와 annotation, PR 코멘트를 GitHub API로 조회하여 판정합니다.
+E2E는 별도의 검증용 저장소에 check-needs 전용 브랜치와 상시 PR을 두고 실행합니다. 검증 워크플로는 이 저장소의 액션을 소비 레포와 같은 방식인 `brighteast99/common-ci/actions/check-needs@<ref>`로 직접 호출합니다. `uses:`에는 변수를 쓸 수 없으므로, 시험할 ref를 바꿀 때는 워크플로의 ref를 고쳐 push합니다. 검증 워크플로는 일부러 성공, 실패, 건너뜀, 취소되는 job을 두고 집계 job을 여러 설정으로 `pull_request`와 `push` 이벤트에서 호출합니다. job 결과와 annotation, PR 코멘트를 GitHub API로 조회하여 검증용 PR 본문에 적은 job별 기대 결과와 비교합니다. 설정을 바꿔야 하는 시나리오(AC-8, AC-12)는 검증 워크플로를 고친 커밋을 차례로 push하여 확인하고, 마지막에 처음 설정으로 되돌립니다.
 
 | 수용 기준 | 검증 방법 |
 | --- | --- |
@@ -92,7 +92,7 @@ E2E는 별도의 검증용 저장소에 check-needs 전용 브랜치와 상시 P
 | AC-10 | 단위: `ghost`의 warning과 판정 두 경우를 확인합니다. |
 | AC-11 | E2E: 같은 PR에서 두 번 실행한 뒤 이 key의 코멘트가 하나인지 확인합니다. |
 | AC-12 | E2E: `ghost`를 지우고 실행한 뒤 이 key의 코멘트가 없는지 확인합니다. |
-| AC-13 | E2E: `pull-requests` 권한 없이 실행하여 warning과 집계 job 성공을 확인하고, `workflow_dispatch`로 실행하여 코멘트 step이 건너뛰어지는지 확인합니다. |
+| AC-13 | E2E: `pull-requests` 권한 없이 실행하여 warning과 집계 job 성공을 확인하고, `push` 이벤트로 실행하여 코멘트 step이 건너뛰어지는지 확인합니다. |
 | AC-14 | 단위: 워크플로 경로와 job ID가 다르면 key가 다른지 확인합니다. E2E: 검증용 PR의 서로 다른 워크플로 두 개에서 실행하여 코멘트가 각각 남고, 한쪽만 고친 뒤 그쪽 코멘트만 사라지는지 확인합니다. |
 
 ## 위험 요소
@@ -101,7 +101,6 @@ E2E는 별도의 검증용 저장소에 check-needs 전용 브랜치와 상시 P
 - **composite action 안의 `$/` 참조:** 공식 문서에서 composite action이 `$/`로 같은 저장소의 액션을 참조할 수 있다는 사실을 확인했습니다. 다른 저장소가 태그로 이 액션을 호출할 때 `pr-comment`도 같은 커밋으로 해석되는지는 E2E에서 확인합니다. actionlint는 `$/`를 오류로 보고하므로, 그 오류만 무시합니다.
 - **fork PR:** fork에서 연 PR에서는 코멘트 작성이 실패하므로 안내 코멘트 대신 warning만 남습니다(FR-12). 매뉴얼에 적습니다.
 - **key가 겹치는 구성:** 같은 reusable workflow를 한 워크플로에서 두 번 호출하면 두 집계 job의 key가 같아 서로의 안내 코멘트를 정리합니다(Q-3에서 감수한 제약). 매뉴얼에 적습니다.
-- **E2E가 남기는 코멘트:** E2E가 중간에 실패하면 검증용 PR에 안내 코멘트가 남을 수 있습니다. 마지막 정리 job을 `if: always()`로 두어 실행합니다.
 
 ## 참고 자료
 

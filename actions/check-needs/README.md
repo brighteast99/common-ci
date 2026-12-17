@@ -52,7 +52,7 @@ jobs:
 
 ## 필요한 권한과 조건
 
-- PR 코멘트로 안내하려면 집계 job에 `permissions: pull-requests: write`가 필요합니다. 권한이 없거나 fork에서 연 PR처럼 기본 토큰에 쓰기 권한이 없으면, 코멘트 대신 warning을 남기고 판정 결과는 그대로 유지합니다.
+- PR 코멘트로 안내하려면 집계 job에 `permissions: pull-requests: write`가 필요합니다. 권한이 없거나 fork에서 연 PR처럼 기본 토큰에 쓰기 권한이 없으면, 코멘트 대신 warning을 남기고 판정 결과는 그대로 유지합니다. 이때 pr-comment가 남기는 error annotation(`Resource not accessible by integration`)도 함께 표시되지만, 집계 job은 실패하지 않습니다.
 - 액션 자체는 체크아웃이 필요하지 않습니다.
 
 ## 판정 규칙
