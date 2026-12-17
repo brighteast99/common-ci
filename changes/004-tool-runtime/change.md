@@ -1,6 +1,6 @@
 ---
 id: "004"
-status: draft
+status: approved
 specs: [tool-runtime]
 clarify: draft
 ---
