@@ -80,19 +80,21 @@ function judge(result, name, allowed) {
 const literal = s => String(s).replace(/[!-/:-@[-`{-~]/g, c => (
   c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : `\\${c}`));
 
-function commentBody(title, where, problem) {
+// GitHub alert(WARNING, CAUTION) 블록 안에 제목과 문제를 두고, 위치는 블록 아래 작은 글씨로
+function commentBody(alert, title, where, problem) {
   const file = where.workflow.split('/').pop();
   return [
-    `### ${title}`,
-    '',
-    ...problem,
+    `> [!${alert}]`,
+    `> **check-needs: ${title}**`,
+    '>',
+    ...problem.map(line => (line ? `> ${line}` : '>')),
     '',
     `<sub>📍 ${literal(file)} › ${literal(where.job)}</sub>`,
   ].join('\n');
 }
 
 function invalidBody(where, error) {
-  return commentBody('❌ check-needs: 결과 맵 입력 오류', where, [
+  return commentBody('CAUTION', '결과 맵 입력 오류', where, [
     '`jobs`에는 `${{ toJSON(needs) }}`를 넘겨야 합니다.',
     '',
     `- ${literal(error)}`,
@@ -100,7 +102,7 @@ function invalidBody(where, error) {
 }
 
 function unknownBody(where, unknown) {
-  return commentBody('⚠️ check-needs: 허용 목록 확인 필요', where, unknown.flatMap((u, i) => [
+  return commentBody('WARNING', '허용 목록 확인 필요', where, unknown.flatMap((u, i) => [
     ...(i > 0 ? [''] : []),
     `\`${u.input}\`에 \`needs\`에 포함되지 않은 항목이 있습니다.`,
     '',
