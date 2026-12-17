@@ -75,18 +75,19 @@ function judge(result, name, allowed) {
   return { passed: false, reason: `${list.input}에 없음` };
 }
 
-// 안내 코멘트: 제목, 위치(워크플로와 job을 한 줄씩), 문제 문장과 입력값 블록
-const pre = lines => `<pre>${lines.map(escapeHtml).join('\n')}</pre>`;
+// 안내 코멘트: 제목, 문제 문장과 값 목록, 작은 글씨의 위치(워크플로 파일 이름 › job ID)
+// 값은 마크다운·HTML로 해석되지 않게 & < >는 문자 참조로, 그 밖의 ASCII 문장 부호는 백슬래시로 이스케이프
+const literal = s => String(s).replace(/[!-/:-@[-`{-~]/g, c => (
+  c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : `\\${c}`));
 
 function commentBody(title, where, problem) {
+  const file = where.workflow.split('/').pop();
   return [
     `### ${title}`,
     '',
-    // 줄 끝 공백 두 칸: 같은 문단 안에서 줄바꿈
-    `워크플로: ${code(where.workflow)}  `,
-    `job: ${code(where.job)}`,
-    '',
     ...problem,
+    '',
+    `<sub>📍 ${literal(file)} › ${literal(where.job)}</sub>`,
   ].join('\n');
 }
 
@@ -94,7 +95,7 @@ function invalidBody(where, error) {
   return commentBody('❌ check-needs: 결과 맵 입력 오류', where, [
     '`jobs`에는 `${{ toJSON(needs) }}`를 넘겨야 합니다.',
     '',
-    pre([error]),
+    `- ${literal(error)}`,
   ]);
 }
 
@@ -103,7 +104,7 @@ function unknownBody(where, unknown) {
     ...(i > 0 ? [''] : []),
     `\`${u.input}\`에 \`needs\`에 포함되지 않은 항목이 있습니다.`,
     '',
-    pre(u.names),
+    ...u.names.map(n => `- ${literal(n)}`),
   ]));
 }
 
