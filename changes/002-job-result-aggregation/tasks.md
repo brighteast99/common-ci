@@ -14,7 +14,7 @@ analyze: passed
   - 완료 조건: `check.js`가 `{ core, inputs, workflowRef, job }`를 받아 `verdict`, `comment-body`, `comment-key` 출력을 설정하는 함수를 내보냅니다. 판정이 실패하거나 입력이 잘못되어도 함수는 오류를 던지지 않습니다. 가짜 `core`로 작성한 테스트가 모두 통과합니다.
   - 검증 방법: 단위 테스트 실행. job-result-aggregation AC-1부터 AC-10과 AC-14의 단위 검증 항목을 테스트 케이스로 작성하고 모두 통과하는지 확인합니다.
   - 선행 작업: 없음
-- [ ] T-2 (D-1, D-5): 액션 진입점을 만들고, 단위 테스트를 CI에서 실행하는 job을 추가합니다.
+- [x] T-2 (D-1, D-5): 액션 진입점을 만들고, 단위 테스트를 CI에서 실행하는 job을 추가합니다.
   - 대상 파일: `actions/check-needs/action.yml`, `tests/check-needs/check.test.js`(action.yml 정적 검사), `.github/workflows/internal-test-actions.yml`(`detect-changes`의 `check-needs` 플래그, `test-check-needs` job)
   - 완료 조건: 입력이 모두 `env`의 `CHECK_NEEDS_*` 변수로 전달되고, `evaluate`, `comment`, `conclude` 세 step이 plan D-1과 D-5대로 구성됩니다. `comment` step은 `pull_request` 이벤트에서만 `$/actions/pr-comment`를 `continue-on-error: true`로 실행합니다. `test-check-needs` job은 check-needs 관련 경로나 이 워크플로 파일이 바뀐 PR에서만 Node.js 24로 `tests/check-needs/run.sh`를 실행합니다.
   - 검증 방법: `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color`를 실행하여 `$/` 형식에 대한 오류 외에는 보고가 없는지 확인합니다. 단위 테스트 실행으로 action.yml 정적 검사를 확인합니다. job-result-aggregation AC-9의 액션 수준 검증입니다.

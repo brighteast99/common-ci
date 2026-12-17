@@ -18,6 +18,7 @@ jobs:
       contents: read
     outputs:
       pr-comment: ${{ steps.scan.outputs.pr-comment }}
+      check-needs: ${{ steps.scan.outputs.check-needs }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,6 +40,7 @@ jobs:
           }
 
           echo "pr-comment=$(flag '^(actions|tests)/pr-comment/')" >> "$GITHUB_OUTPUT"
+          echo "check-needs=$(flag '^(actions|tests)/check-needs/')" >> "$GITHUB_OUTPUT"
 
   test-pr-comment:
     needs: detect-changes
@@ -57,4 +59,23 @@ jobs:
           node-version: "24"
 
       - run: tests/pr-comment/run.sh
+        shell: bash
+
+  test-check-needs:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.check-needs == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # github-script@v9의 실행 환경과 같은 메이저 버전
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - run: tests/check-needs/run.sh
         shell: bash
