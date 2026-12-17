@@ -1,7 +1,7 @@
 ---
 id: "002"
 change: ./change.md
-status: approved
+status: done
 ---
 
 # 002 job 결과 집계 구현 계획
