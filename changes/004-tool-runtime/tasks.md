@@ -1,8 +1,8 @@
 ---
 id: "004"
 plan: ./plan.md
-status: draft
-analyze: pending
+status: approved
+analyze: passed
 ---
 
 # 004 도구 실행 환경 작업 목록
@@ -31,5 +31,14 @@ analyze: pending
   - 선행 작업: T-1
 
 ## analyze 결과
+
+| 점검 | 결과 | 내용 |
+| --- | --- | --- |
+| 추적 | 통과 | FR-1~FR-10, NFR-1~NFR-4가 D-1~D-4에서 다뤄지고, AC-1~AC-13이 T-1, T-2, T-4의 검증 방법에 모두 있습니다. D-5, D-6은 T-3, T-1, T-2가 구현합니다. |
+| 모순 | 통과 | plan D-3의 처리 순서(버전을 모두 읽은 뒤 실행)가 AC-3의 "어떤 도구도 내려받지 않음"과 맞습니다. |
+| 요구사항 충돌 | 통과 | FR-10(호출 레포 도구 미설치)과 D-4의 `install`, `env` 비활성화가 서로 맞고, FR-8을 D-4의 설치 생략이 충족합니다. |
+| 용어 | 통과 | spec의 "도구 버전 목록", "실행 헬퍼", "준비 액션"이 plan과 tasks에서 `mise.toml`, `scripts/run.sh`, `actions/setup-mise`로 일관되게 대응합니다. |
+| 남은 결정 | 통과 | Q-1~Q-3이 모두 결정 상태입니다. |
+| 범위 | 통과 | 도구 캐시, ci-template 반영, 개별 도구 선정은 어느 작업에도 들어 있지 않습니다. |
 
 ## 검수 결과
