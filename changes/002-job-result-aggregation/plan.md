@@ -57,7 +57,7 @@ status: approved
 ### D-6: 문서 (FR-1부터 FR-12)
 
 - `actions/check-needs/README.md`에 사용 예시, 입력, 필요한 권한, 판정 규칙, 안내 코멘트, 실패 조건을 적습니다.
-- 사용 예시의 집계 job에는 `if: always()`를 지정하고, 이 조건이 없으면 앞선 job이 실패하거나 워크플로가 취소될 때 집계 job이 건너뛰어지고 GitHub이 건너뛴 required check를 통과로 보고한다는 사실을 안내합니다(C-4 관련).
+- 사용 예시의 집계 job에는 `if: always()`를 지정하고, 이 조건이 없으면 앞선 job이 실패하거나 워크플로가 취소될 때 집계 job이 건너뛰어지고 GitHub이 건너뛴 required check를 통과로 보고한다는 사실을 안내합니다.
 - `re-actors/alls-green`과 입력 이름이 같아 `uses:` 경로만 바꾸면 옮길 수 있다는 사실을 적습니다.
 - 루트 `README.md`의 composite action 카탈로그에 한 줄을 추가합니다.
 
