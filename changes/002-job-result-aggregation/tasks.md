@@ -19,7 +19,7 @@ analyze: passed
   - 완료 조건: 입력이 모두 `env`의 `CHECK_NEEDS_*` 변수로 전달되고, `evaluate`, `comment`, `conclude` 세 step이 plan D-1과 D-5대로 구성됩니다. `comment` step은 `pull_request` 이벤트에서만 `$/actions/pr-comment`를 `continue-on-error: true`로 실행합니다. `test-check-needs` job은 check-needs 관련 경로나 이 워크플로 파일이 바뀐 PR에서만 Node.js 24로 `tests/check-needs/run.sh`를 실행합니다.
   - 검증 방법: `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color`를 실행하여 `$/` 형식에 대한 오류 외에는 보고가 없는지 확인합니다. 단위 테스트 실행으로 action.yml 정적 검사를 확인합니다. job-result-aggregation AC-9의 액션 수준 검증입니다.
   - 선행 작업: T-1
-- [ ] T-3 (D-1, D-4, D-5): 검증용 저장소에서 실제 GitHub 동작을 확인합니다.
+- [x] T-3 (D-1, D-4, D-5): 검증용 저장소에서 실제 GitHub 동작을 확인합니다.
   - 대상: 별도의 검증용 저장소에 둔 check-needs 전용 브랜치와 상시 PR. 시험할 이 저장소의 ref는 검증 워크플로의 `uses:`에 직접 적습니다. 이 저장소에는 파일을 추가하지 않습니다.
   - 완료 조건: 성공, 실패, 건너뜀, 취소되는 job을 둔 검증 워크플로에서 집계 job을 여러 설정으로 호출하고, 집계 job의 결과와 annotation, PR 코멘트를 GitHub API로 조회하여 검증용 PR 본문의 job별 기대 결과와 비교합니다. 설정을 바꿔야 하는 시나리오는 커밋을 차례로 push하여 확인하고, 마지막에 처음 설정으로 되돌립니다. 실행 뒤 PR에 남는 안내 코멘트도 기대 결과에 포함하므로 지우지 않습니다.
   - 검증 방법: job-result-aggregation AC-1, AC-2, AC-3, AC-7, AC-8, AC-9, AC-11, AC-12, AC-13, AC-14의 E2E 검증 항목이 모두 기대대로 나오는지 확인합니다. 실제 `toJSON(needs)` 형식, composite action 안의 `$/` 참조, `continue-on-error` 동작도 이 실행으로 확인합니다.
@@ -49,3 +49,25 @@ analyze: passed
 - AC-13의 권한 없는 실행에서는 warning 외에 pr-comment 내부의 error annotation이 하나 더 표시됩니다. 집계 job이 성공하므로 FR-12의 판정 유지는 만족하며, 이 annotation은 매뉴얼에 적습니다. 없애려면 pr-comment를 고쳐야 하므로 별도 변경으로 다룹니다.
 
 ## 검수 결과
+
+단위 테스트는 Docker를 쓸 수 없는 환경이어서 Node.js 22로 `bash tests/check-needs/run.sh`를 실행했고, 13개가 모두 통과했습니다. CI의 `test-check-needs` job은 Node.js 24로 같은 스크립트를 실행합니다. E2E는 별도의 검증용 저장소의 PR에서 이 브랜치의 커밋 `de5e111`을 직접 호출해 확인했습니다. 집계 job 30개의 결과가 PR 본문의 기대 결과와 모두 같았고, 실행 뒤 남은 안내 코멘트도 기대한 세 개였습니다.
+
+| AC | 결과 | 근거 |
+| --- | --- | --- |
+| job-result-aggregation AC-1 | 통과 | 단위 테스트 `AC-1` 통과. E2E: `agg-all-ok` 성공 |
+| job-result-aggregation AC-2 | 통과 | 단위 테스트 `AC-2` 통과. E2E: `if: false`로 건너뛴 job에 대해 `agg-skip-allowed` 성공, `agg-skip-denied` 실패 |
+| job-result-aggregation AC-3 | 통과 | 단위 테스트 `AC-3` 통과. E2E: 실패한 job과 시간 초과로 `cancelled`가 된 job에 대해 `agg-fail-allowed` 성공, `agg-fail-denied` 실패 |
+| job-result-aggregation AC-4 | 통과 | 단위 테스트 `AC-4` 통과 |
+| job-result-aggregation AC-5 | 통과 | 단위 테스트 `AC-5` 통과 |
+| job-result-aggregation AC-6 | 통과 | 단위 테스트 `AC-6` 통과 |
+| job-result-aggregation AC-7 | 통과 | 단위 테스트 `AC-7` 통과. E2E: `agg-annotations`에 `skip`, `fails`의 error annotation 두 개 |
+| job-result-aggregation AC-8 | 통과 | 단위 테스트 `AC-8` 통과. E2E: 다른 워크플로에 빈 `jobs`를 넘기자 집계 job이 실패하고, 그 key의 코멘트가 입력 오류 코멘트 하나로 바뀜 |
+| job-result-aggregation AC-9 | 통과 | 단위 테스트 `AC-9` 세 개 통과. E2E: `agg-injection`의 파일 확인 step 성공, 입력 문자열은 warning과 코멘트에 데이터로만 표시되고 추가 annotation 없음 |
+| job-result-aggregation AC-10 | 통과 | 단위 테스트 `AC-10` 통과. E2E: `agg-ghost`가 warning과 함께 성공 |
+| job-result-aggregation AC-11 | 통과 | E2E: 커밋을 바꿔 다시 실행할 때마다, 그리고 같은 커밋에서 다시 실행해도 key마다 코멘트가 하나만 남음 |
+| job-result-aggregation AC-12 | 통과 | E2E: 다른 워크플로의 허용 목록에서 `ghost`를 지우자 그 key의 코멘트가 지워짐 |
+| job-result-aggregation AC-13 | 통과 | E2E: `permissions: {}`인 `agg-noperm`이 `pull_request`에서 코멘트 실패 warning과 함께 성공, `push`에서는 코멘트 step을 건너뛰고 성공. `pull_request`에서는 pr-comment 내부의 error annotation도 하나 표시됨(매뉴얼에 기재, analyze 참고 항목) |
+| job-result-aggregation AC-14 | 통과 | 단위 테스트 `AC-14` 통과. E2E: 두 워크플로의 같은 job ID `agg-ghost`가 코멘트를 따로 남기고, 한쪽을 고치자 그쪽 코멘트만 사라짐 |
+
+변경 검토: `git diff main...HEAD`를 다시 읽어 spec에 없는 동작이 없고 FR-1부터 FR-12, NFR-1이 모두 구현되었는지 확인했습니다. 안내 코멘트의 형식(제목, 문제 문장, 값 코드 블록, 위치)은 구현 중 사용자와 정했고, D-5의 내용(원인, 대상 이름과 목록, 고치는 방법)을 그대로 담습니다.
+
