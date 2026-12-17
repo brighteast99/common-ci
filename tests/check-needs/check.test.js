@@ -128,7 +128,7 @@ test('AC-9: 입력값이 명령으로 실행되거나 해석되지 않음', asyn
   assert.ok(r.order.findIndex(o => o === 'error' || o === 'warning') > resumed);
   // 실행 요약과 코멘트의 입력값은 HTML 이스케이프 후 <code>
   assert.equal(r.summary[1][0], `<code>${evil}</code>`);
-  assert.match(r.outputs['comment-body'], /> - \\:\\:error\\:\\:ghost\n> - \\\$\\\(touch\n/);
+  assert.match(r.outputs['comment-body'], /```\n::error::ghost\n\$\(touch\n/);
 });
 
 test('AC-9: HTML과 표 구분자가 들어간 값은 이스케이프', async () => {
@@ -150,7 +150,7 @@ test('AC-10: 집계 대상이 아닌 이름은 warning과 안내 본문만 남�
   assert.equal(ok.outputs.verdict, 'pass');
   assert.equal(ok.warnings.length, 1);
   assert.match(ok.warnings[0], /allowed-skips.*"ghost"/);
-  assert.match(ok.outputs['comment-body'], /> `allowed-skips`에 `needs`에 포함되지 않은 항목이 있습니다\.\n>\n> - ghost\n/);
+  assert.match(ok.outputs['comment-body'], /`allowed-skips`에 `needs`에 포함되지 않은 항목이 있습니다\.\n```\nghost\n```\n/);
 
   const bad = await call(needs({ a: 'failure' }), { allowedSkips: 'ghost' });
   assert.equal(bad.outputs.verdict, 'fail');

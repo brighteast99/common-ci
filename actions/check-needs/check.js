@@ -80,33 +80,34 @@ function judge(result, name, allowed) {
 const literal = s => String(s).replace(/[!-/:-@[-`{-~]/g, c => (
   c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : `\\${c}`));
 
-// GitHub alert(WARNING, CAUTION) 블록 안에 제목과 문제를 두고, 위치는 블록 아래 작은 글씨로
-function commentBody(alert, title, where, problem) {
+// 값 목록은 코드 블록에 한 줄에 하나씩. 펜스는 값 안의 가장 긴 백틱 연속보다 길게 해서 블록 밖으로 나가지 않게 함
+function fenced(lines) {
+  const longest = Math.max(0, ...lines.map(l => Math.max(0, ...(String(l).match(/`+/g) || []).map(m => m.length))));
+  const fence = '`'.repeat(Math.max(3, longest + 1));
+  return [fence, ...lines.map(String), fence];
+}
+
+function commentBody(title, where, problem) {
   const file = where.workflow.split('/').pop();
   return [
-    `> [!${alert}]`,
-    `> **check-needs: ${title}**`,
-    '>',
-    ...problem.map(line => (line ? `> ${line}` : '>')),
+    `**${title}**`,
     '',
+    ...problem,
     `<sub>📍 ${literal(file)} › ${literal(where.job)}</sub>`,
   ].join('\n');
 }
 
 function invalidBody(where, error) {
-  return commentBody('CAUTION', '결과 맵 입력 오류', where, [
+  return commentBody('❌ check-needs: 결과 맵 입력 오류', where, [
     '`jobs`에는 `${{ toJSON(needs) }}`를 넘겨야 합니다.',
-    '',
-    `- ${literal(error)}`,
+    ...fenced([error]),
   ]);
 }
 
 function unknownBody(where, unknown) {
-  return commentBody('WARNING', '허용 목록 확인 필요', where, unknown.flatMap((u, i) => [
-    ...(i > 0 ? [''] : []),
+  return commentBody('⚠️ check-needs: 허용 목록 확인 필요', where, unknown.flatMap(u => [
     `\`${u.input}\`에 \`needs\`에 포함되지 않은 항목이 있습니다.`,
-    '',
-    ...u.names.map(n => `- ${literal(n)}`),
+    ...fenced(u.names),
   ]));
 }
 
