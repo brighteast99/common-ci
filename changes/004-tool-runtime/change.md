@@ -2,7 +2,7 @@
 id: "004"
 status: approved
 specs: [tool-runtime]
-clarify: draft
+clarify: approved
 ---
 
 # 004 도구 실행 환경
@@ -37,6 +37,7 @@ clarify: draft
 | tool-runtime | NFR-1 | 추가 | 도구 버전 관리에 mise 사용 |
 | tool-runtime | NFR-2 | 추가 | aqua 백엔드 사용, 예외는 이유 기록 |
 | tool-runtime | NFR-3 | 추가 | 도구 이름과 인자의 셸 명령 해석 방지 |
+| tool-runtime | NFR-4 | 추가 | 지원 환경: 헬퍼는 macOS, Linux, Windows Git Bash, 준비 액션은 Linux 러너 |
 | tool-runtime | AC-1 | 추가 | 고정 버전 실행 검수 |
 | tool-runtime | AC-2 | 추가 | 소비 레포 mise 설정 무시 검수 |
 | tool-runtime | AC-3 | 추가 | 목록에 없는 도구 검수 |
@@ -49,6 +50,7 @@ clarify: draft
 | tool-runtime | AC-10 | 추가 | aqua 백엔드 지정 검수 |
 | tool-runtime | AC-11 | 추가 | mise 버전 고정 검수 |
 | tool-runtime | AC-12 | 추가 | 호출 레포 도구 미설치 검수 |
+| tool-runtime | AC-13 | 추가 | Windows Git Bash 동작 검수 |
 
 ## 범위에서 제외하는 것
 
@@ -58,6 +60,18 @@ clarify: draft
 - 다른 CI 레포가 쓸 실행 헬퍼를 ci-template에 넣는 작업은 ci-template 레포에서 따로 진행합니다(Q-2).
 
 ## clarify
+
+### C-1. 준비 액션과 실행 헬퍼의 지원 환경
+
+- 관점: 범위의 경계
+- 답: CI는 GitHub 호스트 Linux 러너만 지원합니다. 실행 헬퍼는 로컬의 macOS, Linux와 함께 Windows의 Git Bash에서도 동작해야 합니다. 이 레포의 훅을 Windows 개발 환경에서도 쓰기 때문입니다.
+- 반영: NFR-4, AC-13
+
+### C-2. CI에서 설치한 도구를 실행 사이에 재사용할지
+
+- 관점: 범위의 경계
+- 답: 캐시 없이 실행마다 도구를 내려받습니다. 옮길 도구가 적어 시간 차이가 작고, 다른 실행이 남긴 캐시를 믿을 필요가 없습니다. 캐시는 나중에 추가해도 호환성이 깨지지 않습니다.
+- 반영: 기능 spec의 범위(제외)
 
 ## 의사결정
 
