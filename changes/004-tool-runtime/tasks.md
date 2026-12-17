@@ -7,9 +7,9 @@ analyze: passed
 
 # 004 도구 실행 환경 작업 목록
 
-로컬에는 mise가 없으므로, 헬퍼 테스트는 mise 공식 컨테이너 이미지에서 `docker run --rm -v "$PWD:/w" -w /w jdxcode/mise:2026.12.10 bash tests/tool-runtime/run.sh`로 실행합니다. 아래에서는 이 명령을 "헬퍼 테스트 실행"이라고 부릅니다. 이미지에 bash가 없거나 태그가 없으면 같은 버전의 mise를 설치한 Debian 컨테이너로 바꾸고 이 문단을 고칩니다.
+로컬에는 mise가 없으므로, 헬퍼 테스트는 컨테이너에서 실행합니다. mise 공식 이미지(`jdxcode/mise:2026.12.10`)에는 셸이 없어서, 그 이미지에서 꺼낸 mise 바이너리를 CA 인증서와 bash가 있는 `buildpack-deps:bookworm-curl` 컨테이너에 읽기 전용으로 마운트한 뒤 `bash tests/tool-runtime/run.sh`를 실행합니다. 아래에서는 이 절차를 "헬퍼 테스트 실행"이라고 부릅니다.
 
-- [ ] T-1 (D-1, D-2, D-3, D-6): 도구 버전 목록, 실행 헬퍼, 헬퍼 테스트를 작성합니다.
+- [x] T-1 (D-1, D-2, D-3, D-6): 도구 버전 목록, 실행 헬퍼, 헬퍼 테스트를 작성합니다.
   - 대상 파일: `mise.toml`, `scripts/run.sh`, `tests/tool-runtime/run.sh`
   - 완료 조건: `mise.toml`에 규칙 주석과 빈 `[tools]` 테이블이 있습니다. `scripts/run.sh`가 plan D-2, D-3의 호출 형식과 동작을 구현합니다. 테스트 스크립트가 임시 디렉터리에 헬퍼와 픽스처 `mise.toml`을 두고 AC를 확인한 뒤, 실패한 AC 이름을 출력하고 0이 아닌 코드로 끝납니다.
   - 검증 방법: 헬퍼 테스트 실행이 성공합니다. tool-runtime AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-9, AC-10. plan의 위험 요소 가운데 `--no-config`와 `--file`의 조합, 설치 로그의 출력 위치가 이 실행에서 확인됩니다. `shellcheck`가 두 스크립트에 경고를 내지 않는지도 컨테이너에서 확인합니다.
