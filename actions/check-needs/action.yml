@@ -1,0 +1,78 @@
+name: check-needs
+description: >
+  needs에 나열한 job의 결과 판정. 건너뜀·실패는 허용 목록에 있는 job만 통과, 호출 설정 오류는 PR 코멘트로 안내
+
+inputs:
+  jobs:
+    description: 집계 대상 job의 결과 맵. 호출 job에서 toJSON(needs) 값 지정
+    required: true
+  allowed-skips:
+    description: 건너뛰어도 통과로 판정할 job ID 목록(쉼표·공백·줄바꿈 구분)
+    required: false
+    default: ""
+  allowed-failures:
+    description: 실패하거나 취소되어도 통과로 판정할 job ID 목록(쉼표·공백·줄바꿈 구분)
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # 판정 step: 판정 결과와 관계없이 성공, 결과는 verdict 출력으로 전달
+    # 입력은 env로만 전달: 스크립트 본문에 표현식을 넣지 않아 입력값이 코드로 해석되지 않음
+    # 변수 접두사 CHECK_NEEDS_: github-script가 자기 입력으로 읽는 INPUT_* 이름과의 충돌 방지
+    - id: evaluate
+      uses: actions/github-script@v9
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        CHECK_NEEDS_JOBS: ${{ inputs.jobs }}
+        CHECK_NEEDS_ALLOWED_SKIPS: ${{ inputs.allowed-skips }}
+        CHECK_NEEDS_ALLOWED_FAILURES: ${{ inputs.allowed-failures }}
+        CHECK_NEEDS_WORKFLOW_REF: ${{ github.workflow_ref }}
+        CHECK_NEEDS_JOB: ${{ github.job }}
+      with:
+        script: |
+          const run = require(`${process.env.ACTION_PATH}/check.js`);
+          await run({
+            core,
+            inputs: {
+              jobs: process.env.CHECK_NEEDS_JOBS,
+              allowedSkips: process.env.CHECK_NEEDS_ALLOWED_SKIPS,
+              allowedFailures: process.env.CHECK_NEEDS_ALLOWED_FAILURES,
+            },
+            workflowRef: process.env.CHECK_NEEDS_WORKFLOW_REF,
+            job: process.env.CHECK_NEEDS_JOB,
+          });
+
+    # 안내 코멘트: pr-comment가 pull_request 이외 이벤트에서 실패하므로 해당 이벤트에서만 실행
+    # continue-on-error: 코멘트 실패가 판정 결과를 바꾸지 않도록 처리, conclude step에서 warning
+    # 안내 내용이 없으면 같은 key의 코멘트 전체 삭제(👀 리액션이 달린 코멘트 제외)
+    - id: comment
+      if: github.event_name == 'pull_request'
+      continue-on-error: true
+      uses: $/actions/pr-comment
+      with:
+        key: ${{ steps.evaluate.outputs.comment-key }}
+        body: ${{ steps.evaluate.outputs.comment-body }}
+        clear: ${{ steps.evaluate.outputs.comment-body == '' }}
+        upsert: same-commit
+        delete-previous: "true"
+
+    # 최종 결과: verdict와 코멘트 step의 outcome만 사용, 입력값은 셸로 전달하지 않음
+    - id: conclude
+      shell: bash
+      env:
+        VERDICT: ${{ steps.evaluate.outputs.verdict }}
+        COMMENT_OUTCOME: ${{ steps.comment.outcome }}
+      run: |
+        if [ "$COMMENT_OUTCOME" = "failure" ]; then
+          echo "::warning title=check-needs::안내 코멘트를 남기거나 지우지 못했습니다. 집계 job의 pull-requests: write 권한과 comment step의 로그를 확인합니다."
+        fi
+        case "$VERDICT" in
+          pass) exit 0 ;;
+          # 원인 annotation은 evaluate step이 이미 남김
+          fail) echo "통과하지 못한 job이 있습니다." ;;
+          invalid) echo "결과 맵 입력이 잘못되어 판정하지 못했습니다." ;;
+          *) echo "::error title=check-needs::판정 결과를 받지 못했습니다." ;;
+        esac
+        exit 1
