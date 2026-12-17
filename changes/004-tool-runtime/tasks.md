@@ -14,7 +14,7 @@ analyze: passed
   - 완료 조건: `mise.toml`에 규칙 주석과 빈 `[tools]` 테이블이 있습니다. `scripts/run.sh`가 plan D-2, D-3의 호출 형식과 동작을 구현합니다. 테스트 스크립트가 임시 디렉터리에 헬퍼와 픽스처 `mise.toml`을 두고 AC를 확인한 뒤, 실패한 AC 이름을 출력하고 0이 아닌 코드로 끝납니다.
   - 검증 방법: 헬퍼 테스트 실행이 성공합니다. tool-runtime AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-9, AC-10. plan의 위험 요소 가운데 `--no-config`와 `--file`의 조합, 설치 로그의 출력 위치가 이 실행에서 확인됩니다. `shellcheck`가 두 스크립트에 경고를 내지 않는지도 컨테이너에서 확인합니다.
   - 선행 작업: 없음
-- [ ] T-2 (D-4, D-6): 준비 액션과 CI 테스트 job을 추가합니다.
+- [x] T-2 (D-4, D-6): 준비 액션과 CI 테스트 job을 추가합니다.
   - 대상 파일: `actions/setup-mise/action.yml`, `.github/workflows/internal-test-actions.yml`(`detect-changes`의 `tool-runtime` 플래그, `test-tool-runtime` job)
   - 완료 조건: 준비 액션이 plan D-4대로 고정 버전을 확인하고 필요할 때만 `jdx/mise-action`을 실행합니다. `test-tool-runtime` job이 작업 디렉터리에 픽스처 `mise.toml`을 만든 뒤 준비 액션을 두 번 호출하고, mise 버전과 설치되지 않은 도구를 확인한 다음 헬퍼 테스트를 실행합니다.
   - 검증 방법: `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color`에서 `$/` 형식에 대한 오류 외에 보고가 없습니다. `grep -n 'inputs\.' actions/setup-mise/action.yml`의 결과가 없습니다. 실제 실행은 PR의 CI에서 확인합니다: tool-runtime AC-7, AC-8, AC-11, AC-12, 그리고 T-1의 AC를 Linux 러너에서 다시 확인합니다.

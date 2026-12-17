@@ -19,6 +19,7 @@ jobs:
     outputs:
       pr-comment: ${{ steps.scan.outputs.pr-comment }}
       check-needs: ${{ steps.scan.outputs.check-needs }}
+      tool-runtime: ${{ steps.scan.outputs.tool-runtime }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,8 +40,11 @@ jobs:
             if grep -qE "$1|$self" <<< "$changed"; then echo true; else echo false; fi
           }
 
-          echo "pr-comment=$(flag '^(actions|tests)/pr-comment/')" >> "$GITHUB_OUTPUT"
-          echo "check-needs=$(flag '^(actions|tests)/check-needs/')" >> "$GITHUB_OUTPUT"
+          {
+            echo "pr-comment=$(flag '^(actions|tests)/pr-comment/')"
+            echo "check-needs=$(flag '^(actions|tests)/check-needs/')"
+            echo "tool-runtime=$(flag '^(actions/setup-mise|tests/tool-runtime)/|^scripts/run\.sh$|^mise\.toml$')"
+          } >> "$GITHUB_OUTPUT"
 
   test-pr-comment:
     needs: detect-changes
@@ -79,3 +83,44 @@ jobs:
 
       - run: tests/check-needs/run.sh
         shell: bash
+
+  test-tool-runtime:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.tool-runtime == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: common-ci
+          persist-credentials: false
+
+      # 호출 레포 역할의 mise 설정: 준비 액션이 이 도구를 설치하지 않아야 함
+      - shell: bash
+        run: printf '[tools]\n"aqua:jqlang/jq" = "1.7.1"\n' > mise.toml
+
+      # 같은 job에서 두 번 호출
+      - uses: $/actions/setup-mise
+      - uses: $/actions/setup-mise
+
+      - name: mise 버전과 미설치 도구 확인
+        shell: bash
+        run: |
+          set -euo pipefail
+          want="$(grep -oE 'MISE_VERSION: "[^"]+"' common-ci/actions/setup-mise/action.yml | cut -d'"' -f2)"
+          got="$(mise --version | awk '{print $1}')"
+          if [ "$got" != "$want" ]; then
+            echo "::error::mise 버전 불일치: ${got} (고정 버전 ${want})"
+            exit 1
+          fi
+          if find "${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs" -path '*jq*' 2>/dev/null | grep -q .; then
+            echo "::error::호출 레포의 mise 설정에 있는 jq가 설치됨"
+            exit 1
+          fi
+
+      # GITHUB_TOKEN: aqua 도구 다운로드 시 GitHub API 미인증 호출 한도 회피
+      - shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: common-ci/tests/tool-runtime/run.sh

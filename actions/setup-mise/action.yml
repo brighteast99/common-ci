@@ -1,0 +1,36 @@
+name: setup-mise
+description: >
+  고정한 버전의 mise 설치. 호출 레포의 mise 설정에 있는 도구는 설치하지 않음
+
+runs:
+  using: composite
+  steps:
+    # 같은 버전의 mise가 PATH에 있으면 설치 생략: 한 job에서 여러 번 호출할 때 재다운로드 방지
+    # MISE_VERSION: 설치할 mise 버전의 유일한 고정 위치, Dependabot 미갱신 대상이라 수동 갱신
+    - id: check
+      shell: bash
+      env:
+        MISE_VERSION: "2026.12.10"
+      run: |
+        set -euo pipefail
+        echo "version=${MISE_VERSION}" >> "$GITHUB_OUTPUT"
+        current=""
+        if command -v mise >/dev/null 2>&1; then
+          current="$(mise --version 2>/dev/null | awk '{print $1}')"
+        fi
+        if [ "$current" = "$MISE_VERSION" ]; then
+          echo "installed=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "installed=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    # install: 호출 레포의 도구 미설치
+    # cache: 실행 사이 재사용 없음
+    # env: 호출 레포의 mise 설정에 있는 환경 변수를 이후 step에 미전달
+    - if: steps.check.outputs.installed != 'true'
+      uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01  # v5.6.2
+      with:
+        version: ${{ steps.check.outputs.version }}
+        install: "false"
+        cache: "false"
+        env: "false"
