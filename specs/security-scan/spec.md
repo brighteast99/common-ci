@@ -63,4 +63,4 @@ GitHub Actions 워크플로와 액션 정의에는 스크립트 인젝션, 과�
 - AC-8 (FR-9): 한 검사 도구가 오류로 끝나도록 만든 상태에서 실행하면, 실행이 실패하고 그 검사의 이름이 담긴 error annotation이 표시되며, 다른 검사의 결과는 업로드됩니다.
 - AC-9 (NFR-3): 파일 이름과 워크플로 내용에 `$(touch <파일>)`과 `${{ github.token }}` 같은 문자열을 넣은 대상을 검사하면, 해당 파일이 생성되지 않고 실행이 성공합니다.
 - AC-10 (NFR-1, NFR-2): GitHub 호스트 Linux 러너에서 실행하면, 실행 로그에 표시되는 두 검사 도구의 버전이 도구 버전 목록의 버전과 같습니다.
-- AC-11 (FR-10): 포크에서 온 PR로 AC-1의 대상을 검사하면, 실행이 성공하고 code scanning에 새 분석이 생기지 않으며, 두 검사의 발견 항목에 대한 warning annotation과 업로드를 건너뛰었다는 notice annotation이 표시됩니다.
+- AC-11 (FR-10): Dependabot이 연 PR에서 AC-1의 대상을 검사하면, 실행이 성공하고 code scanning에 새 분석이 생기지 않으며, 두 검사의 발견 항목에 대한 warning annotation과 업로드를 건너뛰었다는 notice annotation이 표시됩니다.
