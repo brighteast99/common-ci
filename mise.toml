@@ -4,3 +4,6 @@
 # aqua 레지스트리에 없는 도구만 다른 백엔드 사용, 바로 윗줄 주석에 그 이유 기록
 # 값: 버전 문자열 하나(테이블과 배열 형식은 run.sh 미지원)
 [tools]
+"aqua:zizmorcore/zizmor" = "1.33.1"
+# aqua 레지스트리 미등록이라 github 백엔드 사용: 자산 digest와 체크섬 파일만 검증, cosign 서명 미검증
+"github:boostsecurityio/poutine" = "1.1.7"
