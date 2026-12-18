@@ -27,8 +27,8 @@ shift
 # 버전을 모두 읽은 뒤 실행: 목록에 없는 키가 있으면 아무 도구도 내려받지 않음
 specs=()
 for key in "${keys[@]}"; do
-  if [ -z "$key" ] || ! ver="$(mise --no-config config get --file "$mise_toml" "tools.\"${key}\"" 2>/dev/null)" || [ -z "$ver" ]; then
-    echo "run.sh: mise.toml에 '${key}'가 없음" >&2
+  if [ -z "$key" ] || ! ver="$(mise --no-config config get --file "$mise_toml" "tools.\"${key}\"")" || [ -z "$ver" ]; then
+    echo "run.sh: mise.toml에서 '${key}'의 버전을 읽지 못함" >&2
     exit 1
   fi
   specs+=("${key}@${ver}")

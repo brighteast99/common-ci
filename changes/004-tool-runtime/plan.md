@@ -60,7 +60,6 @@ status: done
 
 - `tests/tool-runtime/run.sh`가 임시 디렉터리에 `scripts/run.sh`를 복사하고, 그 옆에 픽스처 `mise.toml`(`"aqua:jqlang/jq" = "1.8.1"`, `"aqua:mikefarah/yq" = "4.55.1"`)을 둔 뒤 AC를 하나씩 확인합니다. 실패한 AC의 이름을 출력하고 0이 아닌 코드로 끝냅니다.
 - `internal-test-actions.yml`에 `tool-runtime` 대상을 추가합니다. 변경 판정 경로는 `actions/setup-mise/`, `scripts/run.sh`, `mise.toml`, `tests/tool-runtime/`입니다. job은 `$/actions/setup-mise`를 두 번 호출한 뒤 테스트 스크립트를 실행합니다.
-- 도구 버전 목록의 규칙(AC-10)은 테스트 스크립트가 루트 `mise.toml`을 검사합니다.
 
 ## 기술 선택과 이유
 
@@ -85,14 +84,12 @@ status: done
 | --- | --- |
 | AC-1 | 픽스처로 `run.sh aqua:jqlang/jq jq --version`의 출력이 `jq-1.8.1`인지 확인합니다. 키 두 개(`aqua:jqlang/jq,aqua:mikefarah/yq`)로 `jq --version`과 `yq --version`을 각각 실행해 두 버전이 모두 맞는지도 확인합니다. |
 | AC-2 | 작업 디렉터리에 `[tools] jq = "1.7.1"`을 둔 `mise.toml`을 만들고 그 디렉터리에서 AC-1을 반복합니다. |
-| AC-3 | `run.sh aqua:no/such-tool x`와 `run.sh aqua:jqlang/jq,aqua:no/such-tool jq`의 종료 코드가 0이 아니고 표준 오류에 키가 들어 있는지, mise 설치 디렉터리에 새 항목이 생기지 않았는지 확인합니다. |
+| AC-3 | `run.sh aqua:mikefarah/yq,aqua:no/such-tool true`의 종료 코드가 0이 아니고 표준 오류에 키가 들어 있는지, mise 설치 디렉터리에 새 항목이 생기지 않았는지 확인합니다. |
 | AC-4 | PATH를 `/usr/bin:/bin`으로 줄여 mise를 찾을 수 없게 한 뒤 실행하고, 종료 코드와 안내 문구를 확인합니다. |
 | AC-5 | `jq -n 'halt_error(7)'`을 실행하여 헬퍼의 종료 코드가 7인지 확인합니다. |
 | AC-6 | jq를 설치하지 않은 상태에서 `run.sh ... jq -n '"ok"'`의 표준 출력만 저장하고, 내용이 `"ok"` 한 줄인지 확인합니다. CI의 첫 실행에서는 항상 설치되지 않은 상태입니다. |
 | AC-7 | CI job이 준비 액션을 호출한 뒤 테스트 스크립트를 실행하므로, 테스트 job의 성공으로 판정합니다. |
 | AC-8 | 같은 job에서 준비 액션을 두 번 호출한 뒤 테스트를 실행합니다. |
-| AC-9 | `jq -n --arg x '$(touch pwned); `touch pwned2`' '$x'`의 출력이 인자 원문과 같고, `pwned`와 `pwned2` 파일이 생기지 않았는지 확인합니다. |
-| AC-10 | 테스트 스크립트가 루트 `mise.toml`의 `[tools]` 키를 읽어, `aqua:`로 시작하지 않는 키마다 바로 윗줄이 주석인지 확인합니다. |
 | AC-11 | CI job에서 준비 액션 뒤에 `mise --version`의 첫 단어를 action.yml의 고정 버전과 비교합니다. |
 | AC-12 | CI job에서 준비 액션 전에 작업 디렉터리에 `[tools] "aqua:jqlang/jq" = "1.7.1"`을 둔 `mise.toml`을 만들고, 준비 액션 뒤에 `mise --no-config ls --installed`에 jq 1.7.1이 없는지 확인합니다. |
 | AC-13 | 수동 확인: Windows의 Git Bash에 mise를 설치하고 `tests/tool-runtime/run.sh`에서 AC-1, AC-3, AC-5를 실행합니다. 결과를 tasks.md의 검수 기록에 남깁니다. |

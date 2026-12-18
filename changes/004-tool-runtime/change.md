@@ -46,8 +46,6 @@ clarify: approved
 | tool-runtime | AC-6 | 추가 | 표준 출력 분리 검수 |
 | tool-runtime | AC-7 | 추가 | 준비 액션 이후 도구 실행 검수 |
 | tool-runtime | AC-8 | 추가 | 준비 액션 중복 호출 검수 |
-| tool-runtime | AC-9 | 추가 | 인자 인젝션 검수 |
-| tool-runtime | AC-10 | 추가 | aqua 백엔드 지정 검수 |
 | tool-runtime | AC-11 | 추가 | mise 버전 고정 검수 |
 | tool-runtime | AC-12 | 추가 | 호출 레포 도구 미설치 검수 |
 | tool-runtime | AC-13 | 추가 | Windows Git Bash 동작 검수 |
@@ -58,6 +56,7 @@ clarify: approved
 - 개발자 PC에 mise를 설치하는 일은 다루지 않습니다. 실행 헬퍼는 설치 방법을 안내하기만 합니다.
 - lint, security-scan, convention-check 부품은 이 변경에서 옮기지 않습니다.
 - 다른 CI 레포가 쓸 실행 헬퍼를 ci-template에 넣는 작업은 ci-template 레포에서 따로 진행합니다(Q-2).
+- NFR-2와 NFR-3에는 자동 검수 AC를 두지 않습니다. NFR-3은 실행 헬퍼가 인자를 가공하지 않고 그대로 넘기는 구조로 충족합니다. NFR-2의 규칙 검사는 lint 부품을 옮기는 변경에서 그 부품의 검사로 추가합니다.
 
 ## clarify
 

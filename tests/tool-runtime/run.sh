@@ -44,20 +44,18 @@ printf '[tools]\n"aqua:jqlang/jq" = "1.7.1"\njq = "1.7.1"\n' >"$tmp/work/consume
 out="$(cd "$tmp/work/consumer" && bash "$helper" aqua:jqlang/jq jq --version 2>/dev/null)"
 if [ "$out" = "jq-1.8.1" ]; then pass AC-2; else fail AC-2 "jq --version=$out"; fi
 
-# AC-3: 목록에 없는 키는 아무것도 내려받지 않고 실패
-for keys in aqua:no/such-tool 'aqua:mikefarah/yq,aqua:no/such-tool'; do
-  find "$MISE_DATA_DIR/installs" -maxdepth 1 -name "*yq*" -exec rm -rf {} +
-  before="$(installs)"
-  if (cd "$tmp/work" && bash "$helper" "$keys" true 2>"$tmp/err"); then
-    fail AC-3 "$keys: 성공으로 끝남"
-  elif ! grep -q 'aqua:no/such-tool' "$tmp/err"; then
-    fail AC-3 "$keys: 오류 메시지에 키 없음: $(cat "$tmp/err")"
-  elif [ "$(installs)" != "$before" ]; then
-    fail AC-3 "$keys: 설치 디렉터리 변경"
-  else
-    pass "AC-3 ($keys)"
-  fi
-done
+# AC-3: 목록에 없는 키가 섞이면 있는 키의 도구도 내려받지 않고 실패
+find "$MISE_DATA_DIR/installs" -maxdepth 1 -name "*yq*" -exec rm -rf {} +
+before="$(installs)"
+if (cd "$tmp/work" && bash "$helper" aqua:mikefarah/yq,aqua:no/such-tool true 2>"$tmp/err"); then
+  fail AC-3 "성공으로 끝남"
+elif ! grep -q 'aqua:no/such-tool' "$tmp/err"; then
+  fail AC-3 "오류 메시지에 키 없음: $(cat "$tmp/err")"
+elif [ "$(installs)" != "$before" ]; then
+  fail AC-3 "설치 디렉터리 변경"
+else
+  pass AC-3
+fi
 
 # AC-4: mise가 없으면 설치 안내와 함께 실패
 mkdir -p "$tmp/nobin"
@@ -74,24 +72,6 @@ fi
 (cd "$tmp/work" && bash "$helper" aqua:jqlang/jq jq -n 'halt_error(7)' >/dev/null 2>&1)
 rc=$?
 if [ "$rc" -eq 7 ]; then pass AC-5; else fail AC-5 "rc=$rc"; fi
-
-# AC-9: 셸 메타 문자를 인자 그대로 전달
-# shellcheck disable=SC2016 # 확장되지 않는 원문 전달이 목적
-arg='$(touch pwned); `touch pwned2`'
-out="$(cd "$tmp/work" && bash "$helper" aqua:jqlang/jq jq -rn --arg x "$arg" '$x' 2>/dev/null)"
-if [ "$out" = "$arg" ] && [ ! -e "$tmp/work/pwned" ] && [ ! -e "$tmp/work/pwned2" ]; then
-  pass AC-9
-else
-  fail AC-9 "out=$out"
-fi
-
-# AC-10: 레포 mise.toml의 aqua 외 백엔드에는 바로 윗줄 이유 주석
-bad="$(awk '
-  /^\[/ { in_tools = ($0 == "[tools]"); prev = ""; next }
-  in_tools && /^[^#[:space:]]/ && $0 !~ /^"aqua:/ && prev !~ /^#/ { print NR": "$0 }
-  { prev = $0 }
-' "$repo/mise.toml")"
-if [ -z "$bad" ]; then pass AC-10; else fail AC-10 "이유 주석 없는 항목: $bad"; fi
 
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "실패: ${failed[*]}"

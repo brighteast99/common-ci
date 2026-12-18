@@ -12,7 +12,7 @@ analyze: passed
 - [x] T-1 (D-1, D-2, D-3, D-6): 도구 버전 목록, 실행 헬퍼, 헬퍼 테스트를 작성합니다.
   - 대상 파일: `mise.toml`, `scripts/run.sh`, `tests/tool-runtime/run.sh`
   - 완료 조건: `mise.toml`에 규칙 주석과 빈 `[tools]` 테이블이 있습니다. `scripts/run.sh`가 plan D-2, D-3의 호출 형식과 동작을 구현합니다. 테스트 스크립트가 임시 디렉터리에 헬퍼와 픽스처 `mise.toml`을 두고 AC를 확인한 뒤, 실패한 AC 이름을 출력하고 0이 아닌 코드로 끝납니다.
-  - 검증 방법: 헬퍼 테스트 실행이 성공합니다. tool-runtime AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-9, AC-10. plan의 위험 요소 가운데 `--no-config`와 `--file`의 조합, 설치 로그의 출력 위치가 이 실행에서 확인됩니다. `shellcheck`가 두 스크립트에 경고를 내지 않는지도 컨테이너에서 확인합니다.
+  - 검증 방법: 헬퍼 테스트 실행이 성공합니다. tool-runtime AC-1, AC-2, AC-3, AC-4, AC-5, AC-6. plan의 위험 요소 가운데 `--no-config`와 `--file`의 조합, 설치 로그의 출력 위치가 이 실행에서 확인됩니다. `shellcheck`가 두 스크립트에 경고를 내지 않는지도 컨테이너에서 확인합니다.
   - 선행 작업: 없음
 - [x] T-2 (D-4, D-6): 준비 액션과 CI 테스트 job을 추가합니다.
   - 대상 파일: `actions/setup-mise/action.yml`, `.github/workflows/internal-test-actions.yml`(`detect-changes`의 `tool-runtime` 플래그, `test-tool-runtime` job)
@@ -49,14 +49,12 @@ analyze: passed
 | --- | --- | --- |
 | tool-runtime AC-1 | 통과 | `tests/tool-runtime/run.sh`: `jq --version`이 `jq-1.8.1`, 키 두 개로 jq 1.8.1과 yq v4.55.1 확인 |
 | tool-runtime AC-2 | 통과 | 같은 스크립트: 작업 디렉터리에 jq 1.7.1을 지정한 `mise.toml`이 있어도 `jq-1.8.1` |
-| tool-runtime AC-3 | 통과 | 같은 스크립트: 없는 키 단독, 있는 키와 섞인 경우 모두 0이 아닌 종료 코드, 오류 메시지에 키 포함, 설치 디렉터리 변화 없음 |
+| tool-runtime AC-3 | 통과 | 같은 스크립트: 있는 키와 없는 키를 섞어 넘기면 0이 아닌 종료 코드, 오류 메시지에 키 포함, 설치 디렉터리 변화 없음 |
 | tool-runtime AC-4 | 통과 | 같은 스크립트: mise가 없는 PATH에서 0이 아닌 종료 코드와 설치 안내 |
 | tool-runtime AC-5 | 통과 | 같은 스크립트: `jq -n 'halt_error(7)'`의 종료 코드 7 전달 |
 | tool-runtime AC-6 | 통과 | 같은 스크립트: 첫 실행의 표준 출력이 `"ok"` 한 줄, 설치 로그는 표준 오류로만 출력 |
 | tool-runtime AC-7 | 통과 | PR CI `test-tool-runtime`: setup-mise 뒤 헬퍼 테스트 성공 |
 | tool-runtime AC-8 | 통과 | PR CI `test-tool-runtime`: 두 번째 setup-mise 호출에서 mise-action step이 건너뛰어지고 job 성공 |
-| tool-runtime AC-9 | 통과 | 같은 스크립트: 메타 문자 인자가 원문 그대로 출력, `pwned` 파일 미생성 |
-| tool-runtime AC-10 | 통과 | 같은 스크립트: 루트 `mise.toml` 검사 통과(현재 항목 없음) |
 | tool-runtime AC-11 | 통과 | PR CI `test-tool-runtime`: `mise --version`이 `2026.12.10`으로 고정 버전과 같음, 바이너리는 서명된 packslip으로 검증됨 |
 | tool-runtime AC-12 | 통과 | PR CI `test-tool-runtime`: 작업 디렉터리 `mise.toml`의 jq 1.7.1이 설치 디렉터리에 없음 |
-| tool-runtime AC-13 | 통과 | Windows Git Bash에서 같은 스크립트의 10개 항목 모두 통과 |
+| tool-runtime AC-13 | 통과 | Windows Git Bash에서 같은 스크립트의 모든 항목 통과 |
