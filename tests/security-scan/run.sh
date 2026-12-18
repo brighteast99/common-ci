@@ -13,7 +13,7 @@ scan="$root/scripts/security-scan/scan.sh"
 (cd "$here" && node --test)
 
 work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+trap 'chmod -R u+rwx "$work" 2>/dev/null; rm -rf "$work"' EXIT
 
 # 임시 git 저장소 초기화: poutine이 커밋 정보를 읽을 수 있도록 커밋 하나 생성
 init_repo() {
@@ -63,9 +63,12 @@ cp "$fixtures/impostor.yml" "$work/online/repo/.github/workflows/impostor.yml"
 init_repo "$work/online/repo"
 run_scan online
 
-# AC-8: poutine이 저장소 정보를 해석하지 못하는 origin으로 poutine만 오류 유도
+# AC-8: 읽을 수 없는 디렉터리로 poutine만 오류 유도
+# poutine은 디렉터리 순회 중 읽기 오류에서 중단, zizmor는 .gitignore에 있는 경로를 순회하지 않음
 make_repo "$work/broken/repo"
-git -C "$work/broken/repo" remote add origin https://example.com/broken
+echo 'locked/' >"$work/broken/repo/.gitignore"
+mkdir "$work/broken/repo/locked"
+chmod 000 "$work/broken/repo/locked"
 run_scan broken
 
 # AC-9: 파일 이름과 내용의 셸 메타 문자, 표현식 문자열

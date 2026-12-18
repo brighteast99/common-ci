@@ -86,7 +86,7 @@ status: approved
 | AC-5 | 테스트 스크립트: AC-1의 인젝션 줄에 `# zizmor: ignore[template-injection]`을 단 저장소를 검사하고, 그 줄의 결과가 없는지 확인합니다. |
 | AC-6 | 테스트 스크립트에서 AC-1 검사의 `failed`가 비어 있는지 확인하고, 검증용 저장소의 실행이 성공하는지 확인합니다. |
 | AC-7 | 테스트 스크립트: 서드파티 액션을 존재하지 않는 커밋 SHA로 참조한 워크플로를 토큰과 함께 검사하고, `impostor-commit` 결과가 있는지 확인합니다. CI job은 `GITHUB_TOKEN`을 넘깁니다. |
-| AC-8 | 테스트 스크립트: origin 주소에 조직과 저장소 이름이 없는 저장소(`https://example.com/broken`)를 검사하여 poutine이 저장소 정보를 해석하지 못하고 오류로 끝나게 하고, `failed`가 `poutine`이고 `zizmor.sarif`는 있으며 `poutine.sarif`는 없는지 확인합니다. error annotation과 실행 실패는 검증용 저장소에서 같은 상태를 만들어 확인합니다. |
+| AC-8 | 테스트 스크립트: `.gitignore`에 넣은 읽기 권한 없는 디렉터리를 둔 저장소를 검사하여 poutine만 오류로 끝나게 하고, `failed`가 `poutine`이고 `zizmor.sarif`는 있으며 `poutine.sarif`는 없는지 확인합니다. error annotation과 실행 실패는 검증용 저장소에서 같은 상태를 만들어 확인합니다. |
 | AC-9 | 테스트 스크립트: `$(touch <파일>)`이 들어간 파일 이름의 워크플로와 `${{ github.token }}` 문자열이 들어간 내용으로 검사하고, 해당 파일이 생기지 않았는지, `failed`가 비어 있는지 확인합니다. |
 | AC-10 | CI job의 로그에서 두 도구의 버전 출력이 `mise.toml`의 값과 같은지 테스트 스크립트가 비교합니다. |
 | AC-11 | 검증용 저장소에서 Dependabot이 연 PR로 액션을 실행하고, 실행 성공, 새 code scanning 분석 없음, warning과 notice annotation 표시를 확인합니다. |
@@ -95,7 +95,7 @@ status: approved
 
 - **poutine의 `$/` 참조 처리 (미확인)**: poutine이 `$/actions/...` 형식을 알지 못해 오류를 내거나 잘못된 발견 항목을 보고할 수 있습니다. 이 레포의 액션은 `$/`를 쓰지만 소비 레포는 거의 쓰지 않습니다. 테스트 픽스처에 `$/` 참조를 넣어 확인하고, 문제가 있으면 poutine 이슈를 확인한 뒤 대응을 제안합니다.
 - **mise github 백엔드의 자산 선택 (미확인)**: poutine 릴리스에는 아키텍처별 tar.gz와 체크섬, 서명 번들이 함께 있습니다. mise가 Linux x86_64 자산을 자동으로 고르지 못하면 첫 CI 실행에서 설치가 실패합니다. 그 경우 `mise.toml`의 값을 테이블 형식으로 바꿔야 하는데 실행 헬퍼가 테이블을 지원하지 않으므로, 그때 plan 수정을 제안합니다.
-- **poutine의 오류 유도 방법**: poutine 소스(v1.1.7 `providers/local/client.go`)를 확인한 결과, git 저장소가 아니거나 origin이 없으면 오류 없이 `local` 조직으로 처리하고, origin 주소의 경로에 조직과 저장소가 없으면 오류로 끝납니다. AC-8 테스트는 이 동작으로 오류 상황을 만듭니다. 실제 실행 결과는 첫 CI에서 확인합니다.
+- **poutine의 오류 유도 방법**: poutine 소스(v1.1.7)를 확인한 결과, git 저장소가 아니거나 origin 주소가 이상해도 오류 없이 진행하고, 파일 순회(`filepath.Walk`) 중 읽기 오류가 나면 중단합니다. zizmor는 `.gitignore`에 있는 경로를 순회하지 않습니다. AC-8 테스트는 이 차이로 poutine만 오류로 끝나게 합니다. 첫 CI에서 origin 주소 방식은 poutine을 실패시키지 못해 이 방식으로 바꿨습니다.
 - **annotation 표시 한도**: GitHub는 step 하나에 warning annotation을 10개까지만 표시합니다. 발견 항목이 많은 포크 PR에서는 일부만 보입니다. notice에 전체 발견 항목 수를 함께 적어 숨겨진 항목이 있다는 사실을 알립니다.
 - **온라인 검사의 API 의존**: GitHub API 장애나 호출 한도 초과로 zizmor가 실패하면 FR-9에 따라 실행이 실패합니다. job 토큰의 한도는 저장소당 시간당 1,000회로, 한 번의 실행이 쓰는 양보다 충분히 큽니다.
 - **Dependabot PR 판정**: 사람이 Dependabot PR의 실행을 다시 실행하면 `github.actor`가 그 사람으로 바뀔 수 있습니다. 이때 토큰이 여전히 읽기 전용이면 업로드가 권한 오류로 실패합니다. AC-11 검증 때 재실행도 함께 확인하고, 문제가 있으면 `github.event.pull_request.user.login`을 함께 보는 판정으로 바꿉니다.
