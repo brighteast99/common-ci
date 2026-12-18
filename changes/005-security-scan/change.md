@@ -2,7 +2,7 @@
 id: "005"
 status: approved
 specs: [security-scan]
-clarify: draft
+clarify: approved
 ---
 
 # 005 워크플로 보안 검사
@@ -30,6 +30,7 @@ clarify: draft
 | security-scan | FR-7 | 추가 | 발견 항목이 실행 결과에 영향 없음 |
 | security-scan | FR-8 | 추가 | job 토큰으로 GitHub API가 필요한 검사 수행 |
 | security-scan | FR-9 | 추가 | 한 검사의 오류가 다른 검사를 막지 않고, 실행은 실패 |
+| security-scan | FR-10 | 추가 | 업로드 권한이 없으면 annotation으로 표시하고 성공 |
 | security-scan | NFR-1 | 추가 | 도구 버전 목록의 버전으로 실행 |
 | security-scan | NFR-2 | 추가 | GitHub 호스트 Linux 러너 지원 |
 | security-scan | NFR-3 | 추가 | 파일 이름과 내용이 명령이나 표현식으로 실행되지 않음 |
@@ -43,6 +44,7 @@ clarify: draft
 | security-scan | AC-8 | 추가 | 검사 오류 처리 검수 |
 | security-scan | AC-9 | 추가 | 인젝션 방지 검수 |
 | security-scan | AC-10 | 추가 | 도구 버전과 지원 러너 검수 |
+| security-scan | AC-11 | 추가 | 업로드 권한이 없는 실행 검수 |
 
 ## 범위에서 제외하는 것
 
@@ -52,6 +54,12 @@ clarify: draft
 - 시크릿 검사(gitleaks)는 이관 계획의 2단계에서 별도 부품으로 옮깁니다.
 
 ## clarify
+
+### C-1. 결과 업로드 권한이 없는 실행의 처리
+
+- 관점: 시나리오의 예외
+- 답: 이 레포는 public이라 포크 PR을 받을 수 있고, 포크 PR과 Dependabot PR의 job 토큰은 읽기 전용이어서 업로드가 항상 실패합니다. 이런 실행에서는 업로드 대신 발견 항목을 annotation으로 표시하고, 업로드를 건너뛰었다는 notice를 남긴 뒤 성공으로 끝냅니다. 업로드를 건너뛰기만 하는 안은 리뷰어가 결과를 보기 어려워서, 실패시키는 안(회사 방식)은 포크 PR이 검사 결과와 관계없이 항상 실패해서 고르지 않았습니다.
+- 반영: FR-10, AC-11
 
 ## 의사결정
 
