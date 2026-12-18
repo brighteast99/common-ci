@@ -20,6 +20,7 @@ jobs:
       pr-comment: ${{ steps.scan.outputs.pr-comment }}
       check-needs: ${{ steps.scan.outputs.check-needs }}
       tool-runtime: ${{ steps.scan.outputs.tool-runtime }}
+      security-scan: ${{ steps.scan.outputs.security-scan }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,6 +45,7 @@ jobs:
             echo "pr-comment=$(flag '^(actions|tests)/pr-comment/')"
             echo "check-needs=$(flag '^(actions|tests)/check-needs/')"
             echo "tool-runtime=$(flag '^(actions/setup-mise|tests/tool-runtime)/|^scripts/run\.sh$|^mise\.toml$')"
+            echo "security-scan=$(flag '^(actions|scripts|tests)/security-scan/|^defaults/\.(zizmor|poutine)\.yml$|^mise\.toml$')"
           } >> "$GITHUB_OUTPUT"
 
   test-pr-comment:
@@ -124,3 +126,29 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: common-ci/tests/tool-runtime/run.sh
+
+  # 검사 동작만 확인: 업로드하지 않으므로 픽스처 결과가 이 레포의 code scanning에 올라가지 않음
+  test-security-scan:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.security-scan == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: $/actions/setup-mise
+
+      # github-script@v9의 실행 환경과 같은 메이저 버전
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      # GH_TOKEN: zizmor 온라인 검사(AC-7), GITHUB_TOKEN: 도구 다운로드 시 API 호출 한도 회피
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: tests/security-scan/run.sh
