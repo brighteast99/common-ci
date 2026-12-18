@@ -1,6 +1,6 @@
 ---
 id: "005"
-status: draft
+status: approved
 specs: [security-scan]
 clarify: draft
 ---
