@@ -29,7 +29,7 @@ analyze: passed
   - 완료 조건: plan D-4의 일곱 step이 순서대로 있고, 입력과 출력이 없습니다. 표현식 값은 `env`로만 셸에 전달합니다.
   - 검증 방법: actionlint에서 `$/` 형식에 대한 오류 외에 보고가 없습니다. `grep -n '\${{' actions/security-scan/action.yml`의 결과가 `env`, `with`, `if` 줄에만 있습니다.
   - 선행 작업: T-2, T-3
-- [ ] T-5 (D-6): 통합 테스트와 CI job을 추가합니다.
+- [x] T-5 (D-6): 통합 테스트와 CI job을 추가합니다.
   - 대상 파일: `tests/security-scan/run.sh`, `tests/security-scan/check.js`, `tests/security-scan/fixtures/*`, `.github/workflows/internal-test-actions.yml`(`detect-changes`의 `security-scan` 플래그, `test-security-scan` job)
   - 완료 조건: 테스트 스크립트가 plan "검증 방법"의 AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10 시나리오를 임시 git 저장소에서 실행하고, 실패한 AC 이름을 출력한 뒤 0이 아닌 코드로 끝납니다. 픽스처 파일은 `action.yml` 이름이나 `.github/workflows/` 경로에 두지 않습니다. CI의 `security-scan` 플래그와 `test-security-scan` job이 plan D-6대로 있습니다.
   - 검증 방법: PR의 CI에서 `test-security-scan` job이 성공합니다. 위 AC를 GitHub 호스트 Linux 러너에서 확인합니다. plan의 미확인 사항(poutine의 `$/` 처리, mise의 poutine 자산 선택, git 저장소가 아닐 때 poutine의 동작)이 이 실행에서 확인됩니다.
