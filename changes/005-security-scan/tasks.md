@@ -1,8 +1,8 @@
 ---
 id: "005"
 plan: ./plan.md
-status: draft
-analyze: pending
+status: approved
+analyze: passed
 ---
 
 # 005 워크플로 보안 검사 작업 목록
@@ -44,3 +44,14 @@ analyze: pending
   - 완료 조건: 검증 PR이 이 변경 브랜치의 커밋 SHA로 액션을 호출하고, PR 본문에 job별 기대 결과 표가 있습니다.
   - 검증 방법: security-scan AC-2(두 범주의 분석 생성), AC-6(실행 성공), AC-8(error annotation과 실행 실패), AC-11(Dependabot PR에서 annotation 표시, 재실행 포함)을 확인합니다. 검증 저장소에 push하는 작업은 실행 전에 확인을 받습니다.
   - 선행 작업: T-5
+
+## analyze 결과
+
+| 점검 | 결과 | 내용 |
+| --- | --- | --- |
+| 추적 | 통과 | FR-1~FR-10, NFR-1~NFR-3이 D-1~D-4에서 다뤄지고, AC-1, AC-3~AC-10은 T-5, AC-2, AC-6, AC-8, AC-11은 T-7의 검증 방법에 있습니다. D-5, D-6은 T-6, T-5가 구현합니다. |
+| 모순 | 통과 | D-3에서 스크립트가 항상 0으로 끝나고 D-4의 마지막 step이 실패를 판정하므로, FR-9의 "다른 검사의 업로드는 계속"과 "실행은 실패"가 함께 성립합니다. |
+| 요구사항 충돌 | 통과 | FR-7(발견 항목은 실행 결과에 영향 없음)과 FR-9(도구 오류는 실패)는 zizmor SARIF 모드와 poutine의 종료 코드 구분으로 분리됩니다. FR-10의 성공 종료는 업로드만 건너뛰며 FR-9의 실패 판정과 겹치지 않습니다. |
+| 용어 | 통과 | spec의 "설정 분석", "공급망 분석", "기본 설정"이 plan과 tasks에서 zizmor, poutine, `defaults/`의 두 파일로 일관되게 대응합니다. |
+| 남은 결정 | 통과 | Q-1, Q-2가 모두 결정 상태입니다. |
+| 범위 | 통과 | 이 레포의 정기 검사 워크플로, pre-commit hook, 설정 변경 입력은 어느 작업에도 들어 있지 않습니다. |
