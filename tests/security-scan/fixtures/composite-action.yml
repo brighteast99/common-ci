@@ -1,0 +1,7 @@
+name: sample
+description: fixture composite action
+
+runs:
+  using: composite
+  steps:
+    - uses: docker/login-action@v3  # unpinned-third-party
