@@ -1,7 +1,7 @@
 ---
 id: "004"
 plan: ./plan.md
-status: approved
+status: done
 analyze: passed
 ---
 
@@ -42,3 +42,21 @@ analyze: passed
 | 범위 | 통과 | 도구 캐시, ci-template 반영, 개별 도구 선정은 어느 작업에도 들어 있지 않습니다. |
 
 ## 검수 결과
+
+헬퍼 테스트는 Linux 컨테이너(mise 2026.12.10), Windows Git Bash(mise 2026.12.10), PR CI의 `test-tool-runtime` job(GitHub 호스트 Linux 러너)에서 각각 실행했습니다.
+
+| AC | 결과 | 근거 |
+| --- | --- | --- |
+| tool-runtime AC-1 | 통과 | `tests/tool-runtime/run.sh`: `jq --version`이 `jq-1.8.1`, 키 두 개로 jq 1.8.1과 yq v4.55.1 확인 |
+| tool-runtime AC-2 | 통과 | 같은 스크립트: 작업 디렉터리에 jq 1.7.1을 지정한 `mise.toml`이 있어도 `jq-1.8.1` |
+| tool-runtime AC-3 | 통과 | 같은 스크립트: 없는 키 단독, 있는 키와 섞인 경우 모두 0이 아닌 종료 코드, 오류 메시지에 키 포함, 설치 디렉터리 변화 없음 |
+| tool-runtime AC-4 | 통과 | 같은 스크립트: mise가 없는 PATH에서 0이 아닌 종료 코드와 설치 안내 |
+| tool-runtime AC-5 | 통과 | 같은 스크립트: `jq -n 'halt_error(7)'`의 종료 코드 7 전달 |
+| tool-runtime AC-6 | 통과 | 같은 스크립트: 첫 실행의 표준 출력이 `"ok"` 한 줄, 설치 로그는 표준 오류로만 출력 |
+| tool-runtime AC-7 | 통과 | PR CI `test-tool-runtime`: setup-mise 뒤 헬퍼 테스트 성공 |
+| tool-runtime AC-8 | 통과 | PR CI `test-tool-runtime`: 두 번째 setup-mise 호출에서 mise-action step이 건너뛰어지고 job 성공 |
+| tool-runtime AC-9 | 통과 | 같은 스크립트: 메타 문자 인자가 원문 그대로 출력, `pwned` 파일 미생성 |
+| tool-runtime AC-10 | 통과 | 같은 스크립트: 루트 `mise.toml` 검사 통과(현재 항목 없음) |
+| tool-runtime AC-11 | 통과 | PR CI `test-tool-runtime`: `mise --version`이 `2026.12.10`으로 고정 버전과 같음, 바이너리는 서명된 packslip으로 검증됨 |
+| tool-runtime AC-12 | 통과 | PR CI `test-tool-runtime`: 작업 디렉터리 `mise.toml`의 jq 1.7.1이 설치 디렉터리에 없음 |
+| tool-runtime AC-13 | 통과 | Windows Git Bash에서 같은 스크립트의 10개 항목 모두 통과 |

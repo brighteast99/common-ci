@@ -1,7 +1,7 @@
 ---
 id: "004"
 change: ./change.md
-status: approved
+status: done
 ---
 
 # 004 도구 실행 환경 구현 계획
