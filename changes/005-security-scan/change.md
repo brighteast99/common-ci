@@ -42,6 +42,7 @@ clarify: draft
 | security-scan | AC-7 | 추가 | 온라인 검사 검수 |
 | security-scan | AC-8 | 추가 | 검사 오류 처리 검수 |
 | security-scan | AC-9 | 추가 | 인젝션 방지 검수 |
+| security-scan | AC-10 | 추가 | 도구 버전과 지원 러너 검수 |
 
 ## 범위에서 제외하는 것
 
