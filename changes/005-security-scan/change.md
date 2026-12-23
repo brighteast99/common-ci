@@ -1,6 +1,6 @@
 ---
 id: "005"
-status: approved
+status: done
 specs: [security-scan]
 clarify: approved
 ---

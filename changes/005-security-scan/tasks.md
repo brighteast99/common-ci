@@ -1,7 +1,7 @@
 ---
 id: "005"
 plan: ./plan.md
-status: approved
+status: done
 analyze: passed
 ---
 
@@ -39,7 +39,7 @@ analyze: passed
   - 완료 조건: 매뉴얼에 plan D-5의 항목이 모두 있고, 루트 카탈로그에 security-scan 행이 있습니다. 문서에 검증용 저장소 이름을 쓰지 않습니다.
   - 검증 방법: 매뉴얼의 사용 예시와 권한이 `action.yml`과 맞는지 읽어서 확인합니다. `grep -rn 'test-repository' README.md actions/`의 결과가 없습니다.
   - 선행 작업: T-4
-- [ ] T-7 (D-4): 별도의 검증용 저장소에서 업로드와 annotation 동작을 확인합니다.
+- [x] T-7 (D-4): 별도의 검증용 저장소에서 업로드와 annotation 동작을 확인합니다.
   - 대상: 별도의 검증용 저장소의 검증 브랜치와 PR. 이 레포의 파일은 바꾸지 않습니다.
   - 완료 조건: 검증 PR이 이 변경 브랜치의 커밋 SHA로 액션을 호출하고, PR 본문에 job별 기대 결과 표가 있습니다.
   - 검증 방법: security-scan AC-2(두 범주의 분석 생성), AC-6(실행 성공), AC-8(error annotation과 실행 실패), AC-11(Dependabot PR에서 annotation 표시, 재실행 포함)을 확인합니다. 검증 저장소에 push하는 작업은 실행 전에 확인을 받습니다.
@@ -55,3 +55,21 @@ analyze: passed
 | 용어 | 통과 | spec의 "설정 분석", "공급망 분석", "기본 설정"이 plan과 tasks에서 zizmor, poutine, `defaults/`의 두 파일로 일관되게 대응합니다. |
 | 남은 결정 | 통과 | Q-1, Q-2가 모두 결정 상태입니다. |
 | 범위 | 통과 | 이 레포의 정기 검사 워크플로, pre-commit hook, 설정 변경 입력은 어느 작업에도 들어 있지 않습니다. |
+
+## 검수 결과
+
+검사 동작은 PR CI의 `test-security-scan` job(GitHub 호스트 Linux 러너)에서, 업로드와 annotation 동작은 별도의 검증용 저장소의 PR에서 확인했습니다.
+
+| AC | 결과 | 근거 |
+| --- | --- | --- |
+| security-scan AC-1 | 통과 | `test-security-scan`: zizmor 결과가 워크플로, composite action, Dependabot 설정 세 파일에 모두 있고, poutine injection 결과 1건 |
+| security-scan AC-2 | 통과 | 별도의 검증용 저장소 PR의 `scan` job에서 `zizmor`, `poutine` 범주 업로드가 각각 성공하고, 두 도구의 code scanning 체크가 따로 생성됨 |
+| security-scan AC-3 | 통과 | `test-security-scan`: 호출 레포에 `zizmor.yml`, `.github/zizmor.yml`이 있어도 template-injection 1건 |
+| security-scan AC-4 | 통과 | `test-security-scan`: unpinned-uses가 태그로 참조한 서드파티 액션 줄에만 있음. `$/` 참조와 공식, 자체, SHA 고정 참조는 보고되지 않음 |
+| security-scan AC-5 | 통과 | `test-security-scan`: 예외 주석을 단 줄의 template-injection 0건 |
+| security-scan AC-6 | 통과 | `test-security-scan`의 실패한 검사 없음, 별도의 검증용 저장소 PR의 `scan` job 성공 |
+| security-scan AC-7 | 통과 | `test-security-scan`: impostor 커밋 참조에 impostor-commit 1건 |
+| security-scan AC-8 | 통과 | `test-security-scan`: 실패한 검사 `poutine`, `zizmor.sarif`만 생성. 별도의 검증용 저장소 PR의 `scan-tool-error` job이 `poutine 검사가 오류로 끝났습니다` error annotation과 함께 실패하고 `zizmor` 업로드만 성공 |
+| security-scan AC-9 | 통과 | `test-security-scan`: `$(touch pwned-name).yml` 파일과 `${{ github.token }}` 내용으로 검사해도 파일이 생성되지 않고 실패한 검사 없음 |
+| security-scan AC-10 | 통과 | `test-security-scan`: 로그의 버전 출력이 zizmor 1.33.1, poutine 1.1.7로 `mise.toml`과 같음 |
+| security-scan AC-11 | 통과 | 별도의 검증용 저장소의 Dependabot PR에서 `scan` job이 성공하고 업로드 step을 건너뛰며, 발견 항목 warning annotation과 `업로드 생략` notice가 표시됨. 다시 실행해도 같은 결과 |

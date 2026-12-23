@@ -1,7 +1,7 @@
 ---
 id: "005"
 change: ./change.md
-status: approved
+status: done
 ---
 
 # 005 워크플로 보안 검사 구현 계획
