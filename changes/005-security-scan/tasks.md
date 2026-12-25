@@ -37,7 +37,7 @@ analyze: passed
 - [x] T-6 (D-5): 매뉴얼과 카탈로그를 갱신합니다.
   - 대상 파일: `actions/security-scan/README.md`, `README.md`
   - 완료 조건: 매뉴얼에 plan D-5의 항목이 모두 있고, 루트 카탈로그에 security-scan 행이 있습니다. 문서에 검증용 저장소 이름을 쓰지 않습니다.
-  - 검증 방법: 매뉴얼의 사용 예시와 권한이 `action.yml`과 맞는지 읽어서 확인합니다. `grep -rn 'test-repository' README.md actions/`의 결과가 없습니다.
+  - 검증 방법: 매뉴얼의 사용 예시와 권한이 `action.yml`과 맞는지 읽어서 확인합니다. 검증용 저장소의 이름이 `README.md`와 `actions/` 아래 어디에도 없는지 검색해서 확인합니다.
   - 선행 작업: T-4
 - [x] T-7 (D-4): 별도의 검증용 저장소에서 업로드와 annotation 동작을 확인합니다.
   - 대상: 별도의 검증용 저장소의 검증 브랜치와 PR. 이 레포의 파일은 바꾸지 않습니다.
