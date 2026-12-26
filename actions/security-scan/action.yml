@@ -1,0 +1,87 @@
+name: security-scan
+description: >
+  워크플로와 액션 정의를 zizmor(설정 분석)와 poutine(공급망 분석)으로 검사하고 결과를 code scanning에 업로드.
+  업로드 권한이 없는 실행(포크 PR, Dependabot PR)에서는 결과를 annotation으로 표시
+
+runs:
+  using: composite
+  steps:
+    - uses: $/actions/setup-mise
+
+    # 업로드 가능 여부: 포크 PR과 Dependabot PR의 job 토큰은 읽기 전용
+    # 업로드 실패 후 전환 대신 미리 판정: 호출 레포의 권한 설정 오류를 가리지 않기 위함
+    - id: mode
+      shell: bash
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        REPOSITORY: ${{ github.repository }}
+        ACTOR: ${{ github.actor }}
+      run: |
+        set -euo pipefail
+        upload=true
+        if [ "$EVENT_NAME" = "pull_request" ] && [ "$HEAD_REPO" != "$REPOSITORY" ]; then
+          upload=false
+        fi
+        if [ "$ACTOR" = "dependabot[bot]" ]; then
+          upload=false
+        fi
+        echo "upload=${upload}" >> "$GITHUB_OUTPUT"
+
+    # GH_TOKEN: zizmor 온라인 검사(GitHub API 조회)용 job 토큰
+    - id: scan
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: '"${GITHUB_ACTION_PATH}/../../scripts/security-scan/scan.sh" "${RUNNER_TEMP}/security-scan"'
+
+    - id: files
+      shell: bash
+      run: |
+        set -euo pipefail
+        for tool in zizmor poutine; do
+          if [ -f "${RUNNER_TEMP}/security-scan/${tool}.sarif" ]; then
+            echo "${tool}=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "${tool}=false" >> "$GITHUB_OUTPUT"
+          fi
+        done
+
+    # 범주 분리: 한쪽 업로드가 다른 쪽 분석을 대체하지 않음
+    - if: steps.mode.outputs.upload == 'true' && steps.files.outputs.zizmor == 'true'
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ runner.temp }}/security-scan/zizmor.sarif
+        category: zizmor
+
+    - if: steps.mode.outputs.upload == 'true' && steps.files.outputs.poutine == 'true'
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ runner.temp }}/security-scan/poutine.sarif
+        category: poutine
+
+    - if: steps.mode.outputs.upload == 'false'
+      uses: actions/github-script@v9
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        SARIF_DIR: ${{ runner.temp }}/security-scan
+      with:
+        script: |
+          const { run } = require(`${process.env.ACTION_PATH}/annotate.js`);
+          run({ core, dir: process.env.SARIF_DIR });
+
+    # 발견 항목은 실행 결과에 미반영, 도구 오류만 실패
+    - shell: bash
+      env:
+        FAILED: ${{ steps.scan.outputs.failed }}
+      run: |
+        set -euo pipefail
+        if [ -z "$FAILED" ]; then
+          exit 0
+        fi
+        IFS=',' read -ra tools <<< "$FAILED"
+        for tool in "${tools[@]}"; do
+          echo "::error title=security-scan::${tool} 검사가 오류로 끝났습니다. 로그를 확인하세요."
+        done
+        exit 1

@@ -1,0 +1,10 @@
+# security-scan 기본 설정: 호출 레포의 zizmor 설정 대신 적용
+rules:
+  # 참조 고정 정책: GitHub 공식 액션과 자체 레포 액션은 ref 허용, 그 외 서드파티는 전체 SHA
+  unpinned-uses:
+    config:
+      policies:
+        actions/*: ref-pin
+        github/*: ref-pin
+        brighteast99/*: ref-pin
+        "*": hash-pin

@@ -1,0 +1,9 @@
+# security-scan 기본 설정: 호출 레포의 poutine 설정 대신 적용
+skip:
+  # 자체 레포의 액션 허용
+  - rule: github_action_from_unverified_creator_used
+    purl:
+      - pkg:githubactions/brighteast99/common-ci
+
+  # zizmor의 unpinned-uses가 같은 대상을 더 세밀한 정책으로 검사
+  - rule: unpinnable_action

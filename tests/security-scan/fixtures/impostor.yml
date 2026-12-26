@@ -1,0 +1,14 @@
+name: impostor
+on: push
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      # 공개 예시의 impostor 커밋(actions/checkout 포크 네트워크의 커밋)
+      - uses: actions/checkout@c7d749a2d57b4b375d1ebcd17cfbfb60c676f18e  # impostor
+        with:
+          persist-credentials: false
