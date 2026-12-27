@@ -2,7 +2,7 @@
 id: "006"
 status: approved
 specs: [lint, tool-runtime]
-clarify: draft
+clarify: approved
 ---
 
 # 006 CI 정의와 스크립트 lint

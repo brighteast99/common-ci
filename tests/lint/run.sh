@@ -119,6 +119,9 @@ group_scope() {
   for hook in actionlint check-github-workflows check-github-actions shellcheck; do
     expect "AC-6 $hook 대상 아님" skip "$hook"
   done
+  new_repo
+  bad_yaml | put a.txt
+  expect "AC-6 yamllint 대상 아님" pass yamllint
 }
 
 group_exceptions() {

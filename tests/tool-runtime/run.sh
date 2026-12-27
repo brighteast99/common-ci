@@ -74,7 +74,7 @@ rc=$?
 if [ "$rc" -eq 7 ]; then pass AC-5; else fail AC-5 "rc=$rc"; fi
 
 # AC-14: aqua 이외의 백엔드는 바로 윗줄에 이유 주석 필요
-out="$(awk '/^"/ && !/^"aqua:/ && prev !~ /^#/ { print } { prev = $0 }' "$repo/mise.toml")"
+out="$(awk '/^[^#[]/ && !/^"aqua:/ && prev !~ /^#/ { print } { prev = $0 }' "$repo/mise.toml")"
 if [ -z "$out" ]; then pass AC-14; else fail AC-14 "이유 주석 없음: $out"; fi
 
 if [ "${#failed[@]}" -gt 0 ]; then

@@ -80,6 +80,7 @@ status: approved
 
 ## 위험 요소
 
+- **macOS 미확인**: 테스트는 Linux와 Windows의 Git Bash에서만 실행합니다. macOS는 훅의 지원 환경(NFR-2)이지만 실행 결과를 확인하지 않습니다. 래퍼에서 macOS 기본 bash(3.2)가 지원하지 않는 문법을 쓰지 않습니다.
 - **Python 전이 의존성**: `mise.toml`은 yamllint, check-jsonschema, pre-commit 자체의 버전만 고정합니다. 이 도구들이 의존하는 패키지는 설치 시점의 버전을 받으므로, 의존 패키지의 새 버전 때문에 결과가 달라질 수 있습니다.
 - **스키마와 actionlint의 갱신 지연**: GitHub가 추가한 문법을 도구가 아직 모르면 올바른 파일도 실패합니다. actionlint는 소비 레포의 설정으로 제외할 수 있지만, 스키마 훅은 이 레포에서 도구 버전을 올려야 합니다(Q-1).
 - **annotation 표시 한도**: GitHub는 step 하나에 종류별 annotation을 10개까지만 표시합니다. 위반이 많으면 나머지는 로그에서 확인해야 합니다.
