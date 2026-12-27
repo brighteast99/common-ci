@@ -1,0 +1,14 @@
+name: lint
+description: >
+  체크아웃한 레포의 YAML, 셸 스크립트, 워크플로, 액션 정의를 lint 훅 전체로 검사
+
+runs:
+  using: composite
+  steps:
+    - uses: $/actions/setup-mise
+
+    # GITHUB_TOKEN: aqua 도구 다운로드 시 GitHub API 미인증 호출 한도 회피
+    - shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: '"${GITHUB_ACTION_PATH}/../../scripts/lint/all.sh"'

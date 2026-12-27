@@ -7,3 +7,12 @@
 "aqua:zizmorcore/zizmor" = "1.33.1"
 # aqua 레지스트리 미등록이라 github 백엔드 사용: 자산 digest와 체크섬 파일만 검증, cosign 서명 미검증
 "github:boostsecurityio/poutine" = "1.1.7"
+"aqua:koalaman/shellcheck" = "0.12.0"
+"aqua:rhysd/actionlint" = "1.7.12"
+"aqua:astral-sh/uv" = "0.14.0"
+# aqua 레지스트리 미등록 Python 패키지라 pypi 백엔드 사용: 함께 지정한 uv로 설치
+"pypi:yamllint" = "1.38.0"
+# aqua 레지스트리 미등록 Python 패키지라 pypi 백엔드 사용: 함께 지정한 uv로 설치
+"pypi:check-jsonschema" = "0.40.0"
+# aqua 배포본은 시스템 python3에 의존하고 Windows 미지원이라 pypi 백엔드 사용
+"pypi:pre-commit" = "4.7.0"

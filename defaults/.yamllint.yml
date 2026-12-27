@@ -1,0 +1,15 @@
+extends: default
+
+rules:
+  # GitHub Actions의 on 키 오탐 방지
+  truthy:
+    check-keys: false
+  document-start: disable
+  # 길이 때문에 억지로 줄을 나누지 않도록 경고로만 보고
+  line-length:
+    max: 120
+    level: warning
+  indentation:
+    spaces: 2
+  # Windows에서 autocrlf로 체크아웃한 파일의 오탐 방지
+  new-lines: disable

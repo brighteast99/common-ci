@@ -1,0 +1,41 @@
+# 소비 레포에 제공하는 pre-commit hook 정의
+# scripts/lint/all.sh도 이 파일로 lint 액션의 설정 생성: 항목은 들여쓰기 없는 목록, entry는 scripts/로 시작하는 경로 유지
+- id: yamllint
+  name: yamllint
+  description: YAML 문서 스타일 검사
+  entry: scripts/lint/yamllint.sh
+  language: script
+  types: [yaml]
+
+- id: shellcheck
+  name: shellcheck
+  description: 셸 스크립트 정적 분석
+  entry: scripts/lint/shellcheck.sh
+  language: script
+  types: [shell]
+  # shellcheck 미지원 셸
+  exclude_types: [csh, tcsh, zsh]
+
+- id: actionlint
+  name: actionlint
+  description: 워크플로 정적 분석
+  entry: scripts/lint/actionlint.sh
+  language: script
+  types: [yaml]
+  files: ^\.github/workflows/
+
+- id: check-github-workflows
+  name: check-github-workflows
+  description: 워크플로 스키마 검증
+  entry: scripts/lint/check-github-workflows.sh
+  language: script
+  types: [yaml]
+  files: ^\.github/workflows/
+
+- id: check-github-actions
+  name: check-github-actions
+  description: 액션 정의 스키마 검증
+  entry: scripts/lint/check-github-actions.sh
+  language: script
+  types: [yaml]
+  files: (^|/)action\.ya?ml$
