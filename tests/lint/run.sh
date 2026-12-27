@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # lint 훅과 전체 실행 스크립트 테스트
 # 임시 소비 레포의 pre-commit 설정에서 이 레포의 HEAD 커밋을 참조: 커밋하지 않은 변경은 훅 테스트에 미반영
+# 사용법: run.sh [그룹], 그룹을 생략하면 전체 실행
 # 필요 조건: PATH의 mise, git, 네트워크(도구 다운로드)
 set -uo pipefail
 
@@ -48,106 +49,122 @@ bad_yaml() { printf 'a:\n    b: 1%s\n' "${1:-}"; }
 bad_shell() { printf '#!/usr/bin/env bash\n%scd /nowhere\n' "${1:-}"; }
 workflow() { printf 'name: t\non: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: %s\n' "$1"; }
 
-# AC-1
-new_repo
-bad_yaml | put a.yml
-printf 'extends: default\nrules: {indentation: disable, document-start: disable}\n' | put .yamllint
-expect "AC-1 들여쓰기 위반, 레포 설정 무시" fail yamllint '(indentation)'
-new_repo
-{ printf 'on: push\nlong: '; printf 'x%.0s' {1..130}; echo; } | put a.yml
-expect "AC-1 허용 항목" pass yamllint
-new_repo
-printf 'a: 1  \n' | put a.yml
-expect "AC-1 줄 끝 공백" fail yamllint '(trailing-spaces)'
-new_repo
-printf 'a: 1' | put a.yml
-expect "AC-1 파일 끝 개행" fail yamllint '(new-line-at-end-of-file)'
-new_repo
-printf 'a: 1\r\nb: 2\r\n' | put a.yml
-expect "AC-1 CRLF 허용" pass yamllint
-
-# AC-2
-new_repo
-bad_shell | put a.sh
-expect "AC-2 warning" fail shellcheck SC2164
-new_repo
-printf '#!/usr/bin/env bash\nx=$1\necho $x\n' | put a.sh
-expect "AC-2 info" pass shellcheck
-
-# AC-3
-new_repo
-workflow 'echo ${{ nope.x }}' | put .github/workflows/a.yml
-expect "AC-3 컨텍스트" fail actionlint 'undefined variable "nope"'
-new_repo
-workflow 'cd /nowhere; ls' | put .github/workflows/a.yml
-expect "AC-3 run 블록" fail actionlint SC2164
-new_repo
-workflow 'x=$1; echo $x' | put .github/workflows/a.yml
-expect "AC-3 run 블록 info" pass actionlint
-
-# AC-4
-new_repo
-printf 'on: push\n' | put .github/workflows/a.yml
-expect "AC-4 jobs 없음" fail check-github-workflows jobs
-new_repo
-workflow 'echo ok' | put .github/workflows/a.yml
-expect "AC-4 정상" pass check-github-workflows
-
-# AC-5
-new_repo
-printf 'name: a\ndescription: a\n' | put x/action.yml
-expect "AC-5 runs 없음" fail check-github-actions runs
-new_repo
-printf 'name: a\ndescription: a\nruns:\n  using: composite\n  steps:\n    - run: echo\n      shell: bash\n' | put x/action.yaml
-expect "AC-5 정상" pass check-github-actions
-
-# AC-6
-new_repo
-workflow 'echo ${{ nope.x }}' | put other/a.yml
-printf 'on: push\n' | put other/b.yml
-printf '#!/usr/bin/env zsh\ncd /nowhere\n' | put a.zsh
-for hook in actionlint check-github-workflows check-github-actions shellcheck; do
-  expect "AC-6 $hook 대상 아님" skip "$hook"
-done
-
-# AC-7
-new_repo
-bad_yaml '  # yamllint disable-line rule:indentation' | put a.yml
-expect "AC-7 yamllint" pass yamllint
-new_repo
-bad_shell $'# shellcheck disable=SC2164\n' | put a.sh
-expect "AC-7 shellcheck" pass shellcheck
-new_repo
-workflow $'|\n          # shellcheck disable=SC2164\n          cd /nowhere' | put .github/workflows/a.yml
-expect "AC-7 run 블록" pass actionlint
-
-# AC-8
-version() { grep -F "\"$1\"" "$repo/mise.toml" | cut -d'"' -f4; }
-check_version() {
-  out="$("$repo/scripts/lint/$1.sh" --version 2>/dev/null)"
-  if grep -qF "$(version "$2")" <<<"$out"; then pass "AC-8 $1"; else fail "AC-8 $1"; fi
+group_yamllint() {
+  # AC-1
+  new_repo
+  bad_yaml | put a.yml
+  printf 'extends: default\nrules: {indentation: disable, document-start: disable}\n' | put .yamllint
+  expect "AC-1 들여쓰기 위반, 레포 설정 무시" fail yamllint '(indentation)'
+  new_repo
+  { printf 'on: push\nlong: '; printf 'x%.0s' {1..130}; echo; } | put a.yml
+  expect "AC-1 허용 항목" pass yamllint
+  new_repo
+  printf 'a: 1  \n' | put a.yml
+  expect "AC-1 줄 끝 공백" fail yamllint '(trailing-spaces)'
+  new_repo
+  printf 'a: 1' | put a.yml
+  expect "AC-1 파일 끝 개행" fail yamllint '(new-line-at-end-of-file)'
+  new_repo
+  printf 'a: 1\r\nb: 2\r\n' | put a.yml
+  expect "AC-1 CRLF 허용" pass yamllint
 }
-check_version yamllint pypi:yamllint
-check_version shellcheck aqua:koalaman/shellcheck
-check_version actionlint aqua:rhysd/actionlint
-check_version check-github-workflows pypi:check-jsonschema
-check_version check-github-actions pypi:check-jsonschema
 
-# AC-9
-new_repo
-bad_shell | put 'a $(touch pwned).sh'
-expect "AC-9 파일 검사" fail shellcheck 'a $(touch pwned).sh'
-if [ -e "$dir/pwned" ]; then fail "AC-9 명령 실행됨"; else pass "AC-9 명령 미실행"; fi
+group_shellcheck() {
+  # AC-2
+  new_repo
+  bad_shell | put a.sh
+  expect "AC-2 warning" fail shellcheck SC2164
+  new_repo
+  printf '#!/usr/bin/env bash\nx=$1\necho $x\n' | put a.sh
+  expect "AC-2 info" pass shellcheck
+}
 
-# AC-10
-new_repo
-bad_shell | put a.sh
-echo 'disable=SC2164' | put .shellcheckrc
-expect "AC-10 .shellcheckrc" pass shellcheck
-new_repo
-workflow 'echo ${{ nope.x }}' | put .github/workflows/a.yml
-printf 'paths:\n  "**/*.yml":\n    ignore:\n      - undefined variable "nope"\n' | put .github/actionlint.yaml
-expect "AC-10 actionlint.yaml" pass actionlint
+group_actionlint() {
+  # AC-3
+  new_repo
+  workflow 'echo ${{ nope.x }}' | put .github/workflows/a.yml
+  expect "AC-3 컨텍스트" fail actionlint 'undefined variable "nope"'
+  new_repo
+  workflow 'rm $(ls)' | put .github/workflows/a.yml
+  expect "AC-3 run 블록" fail actionlint SC2046
+  new_repo
+  workflow 'x=$1; echo $x' | put .github/workflows/a.yml
+  expect "AC-3 run 블록 info" pass actionlint
+}
+
+group_schema() {
+  # AC-4
+  new_repo
+  printf 'on: push\n' | put .github/workflows/a.yml
+  expect "AC-4 jobs 없음" fail check-github-workflows jobs
+  new_repo
+  workflow 'echo ok' | put .github/workflows/a.yml
+  expect "AC-4 정상" pass check-github-workflows
+
+  # AC-5
+  new_repo
+  printf 'name: a\ndescription: a\n' | put x/action.yml
+  expect "AC-5 runs 없음" fail check-github-actions runs
+  new_repo
+  printf 'name: a\ndescription: a\nruns:\n  using: composite\n  steps:\n    - run: echo\n      shell: bash\n' | put x/action.yaml
+  expect "AC-5 정상" pass check-github-actions
+}
+
+group_scope() {
+  # AC-6
+  new_repo
+  workflow 'echo ${{ nope.x }}' | put other/a.yml
+  printf 'on: push\n' | put other/b.yml
+  printf '#!/usr/bin/env zsh\ncd /nowhere\n' | put a.zsh
+  for hook in actionlint check-github-workflows check-github-actions shellcheck; do
+    expect "AC-6 $hook 대상 아님" skip "$hook"
+  done
+}
+
+group_exceptions() {
+  # AC-7
+  new_repo
+  bad_yaml '  # yamllint disable-line rule:indentation' | put a.yml
+  expect "AC-7 yamllint" pass yamllint
+  new_repo
+  bad_shell $'# shellcheck disable=SC2164\n' | put a.sh
+  expect "AC-7 shellcheck" pass shellcheck
+  new_repo
+  workflow $'|\n          # shellcheck disable=SC2046\n          rm $(ls)' | put .github/workflows/a.yml
+  expect "AC-7 run 블록" pass actionlint
+}
+
+group_versions() {
+  # AC-8
+  version() { grep -F "\"$1\"" "$repo/mise.toml" | cut -d'"' -f4; }
+  check_version() {
+    out="$("$repo/scripts/lint/$1.sh" --version 2>/dev/null)"
+    if grep -qF "$(version "$2")" <<<"$out"; then pass "AC-8 $1"; else fail "AC-8 $1"; fi
+  }
+  check_version yamllint pypi:yamllint
+  check_version shellcheck aqua:koalaman/shellcheck
+  check_version actionlint aqua:rhysd/actionlint
+  check_version check-github-workflows pypi:check-jsonschema
+  check_version check-github-actions pypi:check-jsonschema
+}
+
+group_paths() {
+  # AC-9
+  new_repo
+  bad_shell | put 'a $(touch pwned).sh'
+  expect "AC-9 파일 검사" fail shellcheck 'a $(touch pwned).sh'
+  if [ -e "$dir/pwned" ]; then fail "AC-9 명령 실행됨"; else pass "AC-9 명령 미실행"; fi
+
+  # AC-10
+  new_repo
+  bad_shell | put a.sh
+  echo 'disable=SC2164' | put .shellcheckrc
+  expect "AC-10 .shellcheckrc" pass shellcheck
+  new_repo
+  workflow 'echo ${{ nope.x }}' | put .github/workflows/a.yml
+  printf 'paths:\n  "**/*.yml":\n    ignore:\n      - undefined variable "nope"\n' | put .github/actionlint.yaml
+  expect "AC-10 actionlint.yaml" pass actionlint
+}
 
 # all_hooks <이름> <종료 코드> <GITHUB_ACTIONS 값>
 all_hooks() {
@@ -158,33 +175,57 @@ all_hooks() {
 }
 has() { if grep -qF -- "$2" <<<"$out"; then pass "$1"; else fail "$1: '$2' 없음"; fi; }
 
-# AC-11, AC-12: 이미 커밋된 파일, 훅을 뺀 pre-commit 설정
-new_repo
-printf 'exclude: .*\nrepos: []\n' | put .pre-commit-config.yaml
-bad_yaml | put a.yml
-bad_shell | put a.sh
-printf 'name: a\ndescription: a\n' | put x/action.yml
-workflow 'echo ${{ nope.x }}' | put .github/workflows/a.yml
-git -C "$dir" add -A
-git -C "$dir" -c user.name=t -c user.email=t@example.com commit -qm t
-all_hooks "AC-11 위반 시 실패" 1 true
-for hook in yamllint shellcheck actionlint check-github-actions; do
-  has "AC-11 $hook 실패 표시" "::error title=lint::$hook "
-done
-if grep -q '::error title=lint::check-github-workflows' <<<"$out"; then fail "AC-11 통과한 훅 미표시"; else pass "AC-11 통과한 훅 미표시"; fi
+group_all() {
+  # AC-11, AC-12: 이미 커밋된 파일, 훅을 뺀 pre-commit 설정
+  new_repo
+  printf 'exclude: .*\nrepos: []\n' | put .pre-commit-config.yaml
+  bad_yaml | put a.yml
+  bad_shell | put a.sh
+  printf 'name: a\ndescription: a\n' | put x/action.yml
+  workflow 'echo ${{ nope.x }}' | put .github/workflows/a.yml
+  git -C "$dir" add -A
+  git -C "$dir" -c user.name=t -c user.email=t@example.com commit -qm t
+  all_hooks "AC-11 위반 시 실패" 1 true
+  for hook in yamllint shellcheck actionlint check-github-actions; do
+    has "AC-11 $hook 실패 표시" "::error title=lint::$hook "
+  done
+  if grep -q '::error title=lint::check-github-workflows' <<<"$out"; then fail "AC-11 통과한 훅 미표시"; else pass "AC-11 통과한 훅 미표시"; fi
 
-# AC-13: 줄 위치가 있는 출력
-has "AC-13 yamllint" '::error file=a.yml,line=2'
-has "AC-13 shellcheck" 'a.sh:2:1: warning: '
-has "AC-13 actionlint" '.github/workflows/a.yml:7:'
-has "AC-13 matcher 해제" '::remove-matcher owner=actionlint::'
+  # AC-13: 줄 위치가 있는 출력
+  has "AC-13 yamllint" '::error file=a.yml,line=2'
+  has "AC-13 shellcheck" 'a.sh:2:1: warning: '
+  has "AC-13 actionlint" '.github/workflows/a.yml:7:'
+  has "AC-13 matcher 해제" '::remove-matcher owner=actionlint::'
 
-new_repo
-workflow 'echo ok' | put .github/workflows/a.yml
-all_hooks "AC-11 위반 없음" 0 ""
+  new_repo
+  workflow 'echo ok' | put .github/workflows/a.yml
+  all_hooks "AC-11 위반 없음" 0 ""
+}
 
-if [ "${#failed[@]}" -gt 0 ]; then
-  printf '실패: %s\n' "${failed[@]}"
-  exit 1
+
+if [ "$#" -gt 0 ]; then
+  "group_$1"
+  if [ "${#failed[@]}" -gt 0 ]; then exit 1; fi
+  exit 0
 fi
-echo "모두 통과"
+
+# versions를 먼저 실행해 도구 설치를 마친 뒤 나머지를 동시에 실행: 같은 도구의 동시 설치 방지
+status=0
+"$0" versions || status=1
+pre_commit --version || status=1
+
+groups=(yamllint shellcheck actionlint schema scope exceptions paths)
+# lint 액션은 Linux 러너만 지원
+if [ "$(uname -s)" = Linux ]; then groups+=(all); else echo "skip all: Linux 전용"; fi
+pids=()
+for group in "${groups[@]}"; do
+  "$0" "$group" >"$tmp/$group.log" 2>&1 &
+  pids+=("$!")
+done
+for i in "${!pids[@]}"; do
+  wait "${pids[$i]}" || status=1
+  cat "$tmp/${groups[$i]}.log"
+done
+
+if [ "$status" -ne 0 ]; then echo "실패"; else echo "모두 통과"; fi
+exit "$status"
