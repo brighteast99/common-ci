@@ -1,7 +1,7 @@
 ---
 id: "006"
 plan: ./plan.md
-status: approved
+status: done
 analyze: passed
 ---
 
@@ -32,7 +32,7 @@ analyze: passed
   - 완료 조건: 매뉴얼에 사용법, 검사 대상, 예외 처리, 권한이 있고, 카탈로그에 액션과 훅 다섯 개가 있습니다.
   - 검증 방법: 매뉴얼을 `action.yml`, `.pre-commit-hooks.yaml`과 대조합니다.
   - 선행 작업: T-3
-- [ ] T-6 (D-5, D-7): GitHub 호스트 러너에서 액션과 annotation을 확인합니다.
+- [x] T-6 (D-5, D-7): GitHub 호스트 러너에서 액션과 annotation을 확인합니다.
   - 대상: 이 레포 PR의 CI, 별도의 검증용 저장소의 PR
   - 완료 조건: 두 PR에서 액션이 각각 기대한 결과로 끝납니다.
   - 검증 방법: `test-lint` job의 성공(lint AC-12)과, 검증용 저장소 PR에 표시된 annotation의 파일과 줄(lint AC-13)을 확인합니다. push와 PR 생성은 실행 전에 확인을 받습니다.
@@ -51,7 +51,7 @@ analyze: passed
 
 ## 검수 결과
 
-`tests/lint/run.sh`는 Linux 컨테이너와 Windows의 Git Bash에서, `tests/tool-runtime/run.sh`는 Linux 컨테이너에서 실행했습니다. "미확인"은 GitHub 호스트 러너에서 T-6을 수행한 뒤 판정합니다.
+`tests/lint/run.sh`는 Linux 컨테이너와 Windows의 Git Bash에서, `tests/tool-runtime/run.sh`는 Linux 컨테이너에서 실행했습니다. AC-12는 PR CI의 `test-lint` job(GitHub 호스트 Linux 러너)에서, AC-13은 별도의 검증용 저장소의 PR에서 확인했습니다.
 
 | AC | 결과 | 근거 |
 | --- | --- | --- |
@@ -66,6 +66,6 @@ analyze: passed
 | lint AC-9 | 통과 | `a $(touch pwned).sh`의 위반이 보고되고 `pwned` 파일은 생기지 않음 |
 | lint AC-10 | 통과 | `.shellcheckrc`와 `.github/actionlint.yaml`의 제외 설정이 적용됨 |
 | lint AC-11 | 통과 | Linux에서 `all.sh`가 1로 끝나고, 위반이 있는 훅 네 개의 이름만 `::error::`로 출력됨 |
-| lint AC-12 | 미확인 | Linux 컨테이너에서는 위반이 없는 레포에 대한 `all.sh` 실행이 성공함 |
-| lint AC-13 | 미확인 | Linux 컨테이너에서는 세 도구의 출력에 파일과 줄이 있음 |
+| lint AC-12 | 통과 | `test-lint` job에서 위반이 없는 레포에 대한 액션 step이 성공함 |
+| lint AC-13 | 통과 | 검증용 저장소의 PR에서 yamllint, shellcheck, actionlint의 위반이 각각 위반한 파일과 줄의 annotation으로 표시되고 실행이 실패함 |
 | tool-runtime AC-14 | 통과 | 이유 주석이 없는 항목 0건 |

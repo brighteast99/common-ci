@@ -1,7 +1,7 @@
 ---
 id: "006"
 change: ./change.md
-status: approved
+status: done
 ---
 
 # 006 CI 정의와 스크립트 lint 구현 계획

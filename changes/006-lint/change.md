@@ -1,6 +1,6 @@
 ---
 id: "006"
-status: approved
+status: done
 specs: [lint, tool-runtime]
 clarify: approved
 ---
