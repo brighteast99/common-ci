@@ -2,7 +2,7 @@
 id: "006"
 plan: ./plan.md
 status: approved
-analyze: passed
+analyze: pending
 ---
 
 # 006 CI 정의와 스크립트 lint 작업 목록
