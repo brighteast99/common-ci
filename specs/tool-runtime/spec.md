@@ -1,6 +1,6 @@
 ---
 feature: tool-runtime
-last_ids: {FR: 10, NFR: 4, AC: 13}
+last_ids: {FR: 10, NFR: 4, AC: 14}
 ---
 
 # 도구 실행 환경
@@ -65,3 +65,4 @@ last_ids: {FR: 10, NFR: 4, AC: 13}
 - AC-11 (FR-9): 준비 액션을 실행한 뒤 `mise --version`이 보고하는 버전이 이 레포가 고정한 mise 버전과 같습니다.
 - AC-12 (FR-10): 체크아웃에 도구를 지정한 mise 설정 파일이 있는 job에서 준비 액션을 실행하면, 그 도구가 설치되지 않은 상태로 준비 액션이 끝납니다.
 - AC-13 (NFR-4): Windows의 Git Bash에서 실행 헬퍼로 AC-1, AC-3, AC-5의 절차를 수행하면 같은 결과가 나옵니다.
+- AC-14 (NFR-2): 도구 버전 목록에서 aqua 백엔드가 아닌 모든 도구의 바로 윗줄에 이유를 적은 주석이 있습니다.

@@ -21,6 +21,7 @@ jobs:
       check-needs: ${{ steps.scan.outputs.check-needs }}
       tool-runtime: ${{ steps.scan.outputs.tool-runtime }}
       security-scan: ${{ steps.scan.outputs.security-scan }}
+      lint: ${{ steps.scan.outputs.lint }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,6 +47,7 @@ jobs:
             echo "check-needs=$(flag '^(actions|tests)/check-needs/')"
             echo "tool-runtime=$(flag '^(actions/setup-mise|tests/tool-runtime)/|^scripts/run\.sh$|^mise\.toml$')"
             echo "security-scan=$(flag '^(actions|scripts|tests)/security-scan/|^defaults/\.(zizmor|poutine)\.yml$|^mise\.toml$')"
+            echo "lint=$(flag '^(actions|scripts|tests)/lint/|^actions/setup-mise/|^defaults/\.yamllint\.yml$|^scripts/run\.sh$|^mise\.toml$|^\.pre-commit-hooks\.yaml$')"
           } >> "$GITHUB_OUTPUT"
 
   test-pr-comment:
@@ -152,3 +154,33 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
         run: tests/security-scan/run.sh
+
+  test-lint:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.lint == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: common-ci
+          persist-credentials: false
+
+      # 호출 레포 역할: 위반이 없는 워크플로 하나를 추적하는 Git 저장소
+      - shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          mkdir -p .github/workflows
+          printf '%s\n' 'name: t' 'on: push' 'jobs:' '  a:' '    runs-on: ubuntu-latest' \
+            '    steps:' '      - run: echo ok' > .github/workflows/a.yml
+          git add .github
+
+      - uses: $/actions/lint
+
+      # GITHUB_TOKEN: aqua 도구 다운로드 시 GitHub API 미인증 호출 한도 회피
+      - shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: common-ci/tests/lint/run.sh
