@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck 래퍼: 심각도 기준 고정
+# 래퍼: shellcheck 심각도 기준 고정
 # SHELLCHECK_OPTS 덮어쓰기: 개발자 환경의 값에 따라 결과가 달라지는 문제 방지
 set -euo pipefail
 

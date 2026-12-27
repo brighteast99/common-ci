@@ -9,4 +9,8 @@ if command -v cygpath >/dev/null 2>&1; then
   config="$(cygpath -m "$config")"
 fi
 
-exec "$here/../run.sh" aqua:astral-sh/uv,pypi:yamllint yamllint -c "$config" "$@"
+# github 형식: 위반을 PR의 해당 줄에 annotation으로 표시
+format=auto
+if [ -n "${GITHUB_ACTIONS:-}" ]; then format=github; fi
+
+exec "$here/../run.sh" aqua:astral-sh/uv,pypi:yamllint yamllint -c "$config" -f "$format" "$@"
