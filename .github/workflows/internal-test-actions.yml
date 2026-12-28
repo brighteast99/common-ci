@@ -19,6 +19,7 @@ jobs:
     outputs:
       pr-comment: ${{ steps.scan.outputs.pr-comment }}
       check-needs: ${{ steps.scan.outputs.check-needs }}
+      notify-discord: ${{ steps.scan.outputs.notify-discord }}
       tool-runtime: ${{ steps.scan.outputs.tool-runtime }}
       security-scan: ${{ steps.scan.outputs.security-scan }}
       lint: ${{ steps.scan.outputs.lint }}
@@ -80,6 +81,26 @@ jobs:
           node-version: "24"
 
       - run: tests/check-needs/run.sh
+        shell: bash
+
+  # 가짜 전송으로만 확인: 실제 Discord 호출 없음
+  test-notify-discord:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.notify-discord == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # github-script@v9의 실행 환경과 같은 메이저 버전
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - run: tests/notify-discord/run.sh
         shell: bash
 
   test-tool-runtime:

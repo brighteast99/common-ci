@@ -4,7 +4,7 @@
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-all="pr-comment check-needs tool-runtime security-scan lint repo-ci"
+all="pr-comment check-needs notify-discord tool-runtime security-scan lint repo-ci"
 
 failed=0
 
@@ -37,6 +37,8 @@ expect "pr-comment check-needs" actions/pr-comment/comment.js
 expect "pr-comment" tests/pr-comment/run.sh
 expect "check-needs" actions/check-needs/check.js
 expect "check-needs" tests/check-needs/check.test.js
+expect "notify-discord" actions/notify-discord/notify.js
+expect "notify-discord" tests/notify-discord/run.sh
 expect "tool-runtime" tests/tool-runtime/run.sh
 expect "tool-runtime security-scan lint" actions/setup-mise/action.yml
 expect "tool-runtime security-scan lint" scripts/run.sh

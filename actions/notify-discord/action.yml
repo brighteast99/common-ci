@@ -1,0 +1,57 @@
+name: notify-discord
+description: >
+  Discord 웹훅으로 알림 전송. 레포 이름 자동 표시, 접히는 상세 항목과 링크 버튼 지원
+
+inputs:
+  webhook-url:
+    description: Discord 웹훅 주소. 시크릿으로 전달, 비어 있으면 warning 후 성공
+    required: true
+  title:
+    description: 알림 제목
+    required: true
+  body:
+    description: 제목 아래에 표시할 요약(Markdown)
+    required: false
+    default: ""
+  status:
+    description: 강조 색을 정하는 상태. success, failure, warning, info 중 하나
+    required: false
+    default: info
+  details:
+    description: 접히는 상세 항목. 한 줄에 하나씩 `이름 | 파일 경로`
+    required: false
+    default: ""
+  buttons:
+    description: 링크 버튼. 한 줄에 하나씩 `이름 | 주소`, 다섯 개까지
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # 입력은 env로만 전달: 스크립트 본문에 표현식을 넣지 않아 입력값이 코드로 해석되지 않음
+    # 변수 접두사 NOTIFY_DISCORD_: github-script가 자기 입력으로 읽는 INPUT_* 이름과의 충돌 방지
+    - uses: actions/github-script@v9
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        NOTIFY_DISCORD_WEBHOOK_URL: ${{ inputs.webhook-url }}
+        NOTIFY_DISCORD_TITLE: ${{ inputs.title }}
+        NOTIFY_DISCORD_BODY: ${{ inputs.body }}
+        NOTIFY_DISCORD_STATUS: ${{ inputs.status }}
+        NOTIFY_DISCORD_DETAILS: ${{ inputs.details }}
+        NOTIFY_DISCORD_BUTTONS: ${{ inputs.buttons }}
+      with:
+        script: |
+          const run = require(`${process.env.ACTION_PATH}/notify.js`);
+          await run({
+            core,
+            repository: process.env.GITHUB_REPOSITORY,
+            inputs: {
+              webhookUrl: process.env.NOTIFY_DISCORD_WEBHOOK_URL,
+              title: process.env.NOTIFY_DISCORD_TITLE,
+              body: process.env.NOTIFY_DISCORD_BODY,
+              status: process.env.NOTIFY_DISCORD_STATUS,
+              details: process.env.NOTIFY_DISCORD_DETAILS,
+              buttons: process.env.NOTIFY_DISCORD_BUTTONS,
+            },
+          });
