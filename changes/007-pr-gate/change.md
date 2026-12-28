@@ -1,6 +1,6 @@
 ---
 id: "007"
-status: draft
+status: approved
 specs: [repo-ci]
 clarify: draft
 ---
