@@ -1,8 +1,8 @@
 ---
 id: "009"
-status: draft
+status: approved
 specs: [notify-discord]
-clarify: draft
+clarify: approved
 ---
 
 # 009 Discord 알림
