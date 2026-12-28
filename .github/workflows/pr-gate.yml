@@ -37,7 +37,7 @@ jobs:
 
       - uses: $/actions/security-scan
 
-  # 바뀌지 않은 부품의 테스트는 호출된 워크플로 안에서 건너뜀
+  # 바뀌지 않은 부품의 테스트 생략: 호출된 워크플로 안에서 처리
   tests:
     permissions:
       contents: read

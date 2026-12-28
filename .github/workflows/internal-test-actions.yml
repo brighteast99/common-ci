@@ -3,7 +3,7 @@ name: internal-test-actions
 # 공개 액션의 동작을 머지 전에 검증
 # 이 레포의 pr-gate.yml 전용: pull_request 이벤트에서만 호출
 # 대상별 변경 판정: detect-changes가 대상마다 플래그를 내고, 바뀐 대상의 job만 실행
-# concurrency 미사용: github.workflow가 호출한 워크플로의 이름이라 같은 그룹을 쓰면 게이트 실행이 취소됨
+# concurrency 미사용: github.workflow가 호출한 워크플로의 이름이라 같은 그룹 사용 시 게이트 실행 취소 유발
 # 실제 GitHub API 동작 확인 미포함: 변경 시 검증용 저장소에서 별도 확인
 
 on:
