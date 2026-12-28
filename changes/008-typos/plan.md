@@ -1,7 +1,7 @@
 ---
 id: "008"
 change: ./change.md
-status: approved
+status: done
 ---
 
 # 008 오타 검사 구현 계획
