@@ -1,7 +1,7 @@
 ---
 id: "009"
 change: ./change.md
-status: approved
+status: done
 ---
 
 # 009 Discord 알림 구현 계획

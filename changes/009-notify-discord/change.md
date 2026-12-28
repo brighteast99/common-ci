@@ -1,6 +1,6 @@
 ---
 id: "009"
-status: approved
+status: done
 specs: [notify-discord]
 clarify: approved
 ---
