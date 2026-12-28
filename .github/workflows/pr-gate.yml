@@ -1,0 +1,56 @@
+name: pr-gate
+
+# 이 레포의 PR 검사와 결과 판정: required status check에는 집계 job인 pr-gate만 지정
+# paths 필터 미사용: 필터에 걸린 PR에서는 집계 job이 결과를 보고하지 않아 required check 대기 유발
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: $/actions/lint
+
+  # main의 검사는 security-scan.yml이 같은 step과 권한으로 실행
+  security-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: $/actions/security-scan
+
+  # 바뀌지 않은 부품의 테스트는 호출된 워크플로 안에서 건너뜀
+  tests:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/internal-test-actions.yml
+
+  # allowed-skips 미지정: 건너뛸 수 있는 job이 없으므로 success가 아닌 결과는 모두 실패
+  pr-gate:
+    if: always()
+    needs: [lint, security-scan, tests]
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: $/actions/check-needs
+        with:
+          jobs: ${{ toJSON(needs) }}

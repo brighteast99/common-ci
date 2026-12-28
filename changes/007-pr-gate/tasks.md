@@ -29,7 +29,7 @@ T-1부터 T-7까지는 로컬에서 끝낼 수 있습니다. T-8과 T-9는 push�
     - Linux 컨테이너와 Windows의 Git Bash에서 `tests/repo-ci/run.sh`가 통과합니다(repo-ci AC-11, AC-10의 이슈 링크).
     - 훅 정의 하나를 임시로 다르게 고친 경우와 이슈 링크를 임시로 지운 경우에 각각 이 테스트가 실패합니다.
   - 선행 작업: T-1
-- [ ] T-3 (D-1): PR 게이트 워크플로를 작성합니다.
+- [x] T-3 (D-1): PR 게이트 워크플로를 작성합니다.
   - 대상 파일: `.github/workflows/pr-gate.yml`
   - 완료 조건: 트리거, job 네 개, job별 권한, `concurrency`가 plan D-1과 같습니다.
   - 검증 방법: 워크플로 파일을 plan D-1의 표와 대조하고, actionlint와 워크플로 스키마 검증 훅이 통과하는지 확인합니다. 실제 실행 결과는 T-8에서 확인합니다.
