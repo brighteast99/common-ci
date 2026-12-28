@@ -1,13 +1,13 @@
 name: internal-test-actions
 
 # 공개 액션의 동작을 머지 전에 검증
+# 이 레포의 pr-gate.yml 전용: pull_request 이벤트에서만 호출
 # 대상별 변경 판정: detect-changes가 대상마다 플래그를 내고, 바뀐 대상의 job만 실행
-# paths 필터 미사용: 워크플로 단위 필터는 관련 없는 PR에서 체크를 보고하지 않아 required check 대기 유발
-# 트리거: pr-gate 이관 전까지 pull_request로 직접 실행, 이관 시 workflow_call로 전환
+# concurrency 미사용: github.workflow가 호출한 워크플로의 이름이라 같은 그룹 사용 시 게이트 실행 취소 유발
 # 실제 GitHub API 동작 확인 미포함: 변경 시 검증용 저장소에서 별도 확인
 
 on:
-  pull_request:
+  workflow_call:
 
 permissions: {}
 
@@ -22,33 +22,27 @@ jobs:
       tool-runtime: ${{ steps.scan.outputs.tool-runtime }}
       security-scan: ${{ steps.scan.outputs.security-scan }}
       lint: ${{ steps.scan.outputs.lint }}
+      repo-ci: ${{ steps.scan.outputs.repo-ci }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      # 대상별 경로 패턴: 이 워크플로 파일이 바뀌면 모든 대상 실행
+      # 항상 실행: 판정 스크립트의 결함으로 관련 테스트까지 건너뛰는 문제 방지
+      - run: tests/repo-ci/detect-changes.test.sh
+        shell: bash
+
+      # core.quotePath=false: ASCII가 아닌 경로를 그대로 출력
+      # --no-renames: 디렉터리 밖으로 옮긴 파일의 원래 경로도 목록에 포함
       - id: scan
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          changed=$(git diff --name-only "$BASE_SHA"...HEAD)
-          self='^\.github/workflows/internal-test-actions\.yml$'
-
-          flag() {
-            if grep -qE "$1|$self" <<< "$changed"; then echo true; else echo false; fi
-          }
-
-          {
-            echo "pr-comment=$(flag '^(actions|tests)/pr-comment/')"
-            echo "check-needs=$(flag '^(actions|tests)/check-needs/')"
-            echo "tool-runtime=$(flag '^(actions/setup-mise|tests/tool-runtime)/|^scripts/run\.sh$|^mise\.toml$')"
-            echo "security-scan=$(flag '^(actions|scripts|tests)/security-scan/|^defaults/\.(zizmor|poutine)\.yml$|^mise\.toml$')"
-            echo "lint=$(flag '^(actions|scripts|tests)/lint/|^actions/setup-mise/|^defaults/\.yamllint\.yml$|^scripts/run\.sh$|^mise\.toml$|^\.pre-commit-hooks\.yaml$')"
-          } >> "$GITHUB_OUTPUT"
+          git -c core.quotePath=false diff --name-only --no-renames "$BASE_SHA"...HEAD \
+            | tests/repo-ci/detect-changes.sh >> "$GITHUB_OUTPUT"
 
   test-pr-comment:
     needs: detect-changes
@@ -118,7 +112,7 @@ jobs:
             echo "::error::mise 버전 불일치: ${got} (고정 버전 ${want})"
             exit 1
           fi
-          if find "${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs" -path '*jq*' 2>/dev/null | grep -q .; then
+          if [ -n "$(find "${MISE_DATA_DIR:-$HOME/.local/share/mise}/installs" -path '*jq*' -print -quit 2>/dev/null)" ]; then
             echo "::error::호출 레포의 mise 설정에 있는 jq가 설치됨"
             exit 1
           fi
@@ -184,3 +178,22 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: common-ci/tests/lint/run.sh
+
+  test-repo-ci:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.repo-ci == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: $/actions/setup-mise
+
+      # GITHUB_TOKEN: aqua 도구 다운로드 시 GitHub API 미인증 호출 한도 회피
+      - shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: tests/repo-ci/run.sh

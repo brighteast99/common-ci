@@ -16,6 +16,8 @@ jobs:
     uses: brighteast99/common-ci/.github/workflows/<name>.yml@v1
 ```
 
+PR 검사를 job으로 조립하고 결과를 job 하나로 판정하는 예시는 [check-needs](actions/check-needs/README.md#사용-예시)에 있습니다.
+
 ## 버전
 
 [SemVer](https://semver.org/)를 따르며, 릴리스마다 다음 태그를 제공합니다.

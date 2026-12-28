@@ -8,6 +8,9 @@ updates:
       - /actions/internal/*
     schedule:
       interval: weekly
+    # 새 버전이 나온 뒤의 대기 기간: 배포 직후 발견되는 악성 버전 회피, 보안 업데이트에는 미적용
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns: ["*"]

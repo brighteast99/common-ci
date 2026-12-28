@@ -1,0 +1,16 @@
+# actionlint의 오탐만 제외: 묶음마다 근거 이슈 기록, 이슈가 해결된 버전으로 올리면 삭제
+# 패턴: 다른 위반을 가리지 않도록 오류 메시지의 시작 부분부터 일치
+paths:
+  .github/workflows/**/*.{yml,yaml}:
+    ignore:
+      # $/로 시작하는 이 레포의 부품 참조: https://github.com/rhysd/actionlint/issues/711
+      - '^reusable workflow call "\$/\.github/workflows/[^"]+" at "uses" is not following the format'
+      - '^specifying action "\$/actions/[^"]+" in invalid format because ref is missing'
+  .github/workflows/move-tags.yml:
+    ignore:
+      # concurrency의 queue 키: https://github.com/rhysd/actionlint/issues/657
+      - '^unexpected key "queue" for "concurrency" section'
+
+      # create-github-app-token@v3의 client-id 입력: https://github.com/rhysd/actionlint/issues/648
+      - '^input "client-id" is not defined in action "actions/create-github-app-token@v3"'
+      - '^missing input "app-id" which is required by action "actions/create-github-app-token@v3"'

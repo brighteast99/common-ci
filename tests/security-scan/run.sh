@@ -73,7 +73,6 @@ run_scan broken
 
 # AC-9: 파일 이름과 내용의 셸 메타 문자, 표현식 문자열
 mkdir -p "$work/metachar/repo/.github/workflows"
-# shellcheck disable=SC2016 # 파일 이름에 넣을 리터럴 문자열
 cp "$fixtures/metachar.yml" "$work/metachar/repo/.github/workflows/"'$(touch pwned-name).yml'
 init_repo "$work/metachar/repo"
 run_scan metachar
