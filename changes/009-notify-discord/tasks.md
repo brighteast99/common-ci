@@ -1,0 +1,45 @@
+---
+id: "009"
+plan: ./plan.md
+status: draft
+analyze: pending
+---
+
+# 009 Discord 알림 작업 목록
+
+단위 테스트는 `tests/notify-discord/run.sh`로 실행합니다. Node.js가 없는 환경에서는 `docker run --rm -v "$PWD:/w" -w /w node:24-alpine sh tests/notify-discord/run.sh`를 사용합니다.
+
+- [ ] T-1 (D-2, D-3): 입력 검증과 메시지 구성을 구현하고 단위 테스트를 작성합니다.
+  - 대상 파일: `actions/notify-discord/notify.js`, `tests/notify-discord/notify.test.js`, `tests/notify-discord/run.sh`
+  - 완료 조건: 올바른 입력은 D-3의 구성으로 메시지가 되고, 잘못된 입력은 요청 없이 실패합니다.
+  - 검증 방법: 단위 테스트 실행. notify-discord AC-1, AC-2, AC-3, AC-4, AC-5, AC-7, AC-8, AC-9, AC-12, AC-15, AC-16
+  - 선행 작업: 없음
+- [ ] T-2 (D-4): 길이 제한을 구현하고 단위 테스트를 추가합니다.
+  - 대상 파일: `actions/notify-discord/notify.js`, `tests/notify-discord/notify.test.js`
+  - 완료 조건: 어떤 입력에서도 글의 합계가 4,000자를 넘지 않고, 자른 곳에 표시와 warning이 남습니다.
+  - 검증 방법: 단위 테스트 실행. notify-discord AC-6
+  - 선행 작업: T-1
+- [ ] T-3 (D-5): 전송과 재시도를 구현하고 단위 테스트를 추가합니다.
+  - 대상 파일: `actions/notify-discord/notify.js`, `tests/notify-discord/notify.test.js`
+  - 완료 조건: 일시적인 오류는 정해진 횟수와 시간 안에서 다시 시도하고, 그 밖의 오류는 바로 실패하며, 출력에 웹훅 주소가 없습니다.
+  - 검증 방법: 단위 테스트 실행. notify-discord AC-10, AC-11, AC-13
+  - 선행 작업: T-1
+- [ ] T-4 (D-1, D-6): 액션 진입점을 만들고 테스트를 CI에 연결합니다.
+  - 대상 파일: `actions/notify-discord/action.yml`, `tests/notify-discord/notify.test.js`, `.github/workflows/internal-test-actions.yml`, `tests/repo-ci/detect-changes.sh`, `tests/repo-ci/detect-changes.test.sh`
+  - 완료 조건: `action.yml`의 스크립트가 환경 변수로 받은 입력으로 동작하고, 이 액션의 파일이 바뀐 PR에서만 `test-notify-discord` job이 실행됩니다.
+  - 검증 방법: 단위 테스트(notify-discord AC-14)와 `tests/repo-ci/detect-changes.test.sh`를 실행합니다. 레포의 lint와 보안 검사를 실행하여 새 발견 항목이 없는지 확인합니다.
+  - 선행 작업: T-2, T-3
+- [ ] T-5 (D-7): 매뉴얼과 카탈로그를 작성합니다.
+  - 대상 파일: `actions/notify-discord/README.md`, `README.md`
+  - 완료 조건: 매뉴얼만 읽고 웹훅 등록부터 알림 전송까지 설정할 수 있습니다.
+  - 검증 방법: 입력 표를 `action.yml`과 비교하고, 예시 워크플로를 actionlint와 yamllint로 검사합니다. 카탈로그 링크의 파일이 있는지 확인합니다.
+  - 선행 작업: T-4
+- [ ] T-6 (D-3, D-5): 모든 요소를 넣은 메시지를 실제 채널로 한 번 보냅니다.
+  - 대상: 사용자가 정한 Discord 일반 채널. 전송 방법과 시점은 실행하기 전에 사용자에게 확인합니다.
+  - 완료 조건: 밑줄과 별표가 들어 있는 제목, 요약, 상세 항목 두 개, 버튼 두 개가 의도대로 표시되고, 버튼을 누르면 지정한 주소가 열립니다.
+  - 검증 방법: `notify.js`로 전송하고 화면을 확인합니다. notify-discord AC-1, AC-3, AC-4, AC-14의 표시 확인 항목입니다.
+  - 선행 작업: T-3
+
+## analyze 결과
+
+## 검수 결과
