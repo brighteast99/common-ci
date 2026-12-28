@@ -5,7 +5,7 @@
       "severity": "error",
       "pattern": [
         {
-          "regexp": "^error: (`.+` should be .+)$",
+          "regexp": "^error: (`.+` (?:should be .+|is disallowed))$",
           "message": 1
         },
         {

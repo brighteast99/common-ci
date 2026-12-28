@@ -28,13 +28,13 @@ status: done
 
 ### D-3: 기본 설정 (lint FR-8)
 
-- `defaults/_typos.toml`의 `extend-ignore-re`에 `spellchecker:disable-line` 주석이 있는 줄을 제외하는 패턴을 둡니다. typos에는 내장된 인라인 예외 주석이 없습니다. `#`, `//`, `<!--` 주석을 지원합니다.
+- `defaults/_typos.toml`의 `extend-ignore-re`에 `spellchecker:disable-line` 주석이 있는 줄을 제외하는 패턴을 둡니다. typos에는 내장된 인라인 예외 주석이 없습니다. `#`, `//`, `<!--` 주석을 지원하며, 문구는 주석 기호 바로 뒤에 있어야 합니다.
 - 특정 단어나 형식의 예외는 두지 않습니다.
 
 ### D-4: 전체 실행과 annotation (lint FR-10, FR-12)
 
 - `scripts/lint/all.sh`의 훅 목록 끝에 `typos`를 추가합니다.
-- `actions/lint/typos-matcher.json`은 typos의 기본 출력에서 오타 메시지 줄과 그다음의 위치 줄을 함께 읽습니다. 위치 줄의 기호는 실행 환경에 따라 `-->` 또는 `╭▸`로 출력되므로 둘 다 허용합니다.
+- `actions/lint/typos-matcher.json`은 typos의 기본 출력에서 오타 메시지 줄과 그다음의 위치 줄을 함께 읽습니다. 메시지는 `should be`가 있는 교정 제안과, 소비 레포가 설정에서 금지한 단어의 `is disallowed` 두 형식을 읽습니다. 위치 줄의 기호는 실행 환경에 따라 `-->` 또는 `╭▸`로 출력되므로 둘 다 허용합니다.
 - 파일 이름의 오타는 출력에 줄 번호가 없으므로 annotation으로 표시하지 않습니다. 로그에는 파일 경로가 표시됩니다.
 
 ### D-5: 이 레포의 적용 (repo-ci FR-10, FR-11)
@@ -51,7 +51,7 @@ status: done
 ### D-7: 테스트와 CI (lint의 모든 대상 AC, repo-ci FR-2)
 
 - `tests/lint/run.sh`에 `typos` 그룹을 추가하고, `scope`, `exceptions`, `versions`, `all` 그룹을 확장합니다. 테스트 파일 자체가 오타로 보고되지 않도록 오타는 실행할 때 조립합니다.
-- `all` 그룹은 `typos-matcher.json`의 정규식을 Node.js로 실제 출력에 적용해 파일, 줄, 열, 메시지를 확인합니다(AC-16). 두 종류의 위치 기호를 모두 확인합니다.
+- `all` 그룹은 `typos-matcher.json`의 정규식을 Node.js로 실제 출력에 적용해 파일, 줄, 열, 메시지를 확인합니다(AC-16). 두 종류의 위치 기호와 두 종류의 메시지를 모두 확인합니다.
 - `tests/repo-ci/detect-changes.sh`의 `lint` 패턴에 `defaults/_typos.toml`을 추가하고 `detect-changes.test.sh`도 함께 고칩니다. 루트의 `_typos.toml`은 PR마다 실행하는 lint job이 사용하므로 부품 테스트의 대상이 아닙니다.
 
 ## 기술 선택과 이유

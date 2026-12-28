@@ -220,7 +220,7 @@ all_hooks() {
 }
 has() { if grep -qF -- "$2" <<<"$out"; then pass "$1"; else fail "$1: '$2' 없음"; fi; }
 
-# matched <이름> <출력>: typos-matcher.json의 여러 줄 패턴을 러너와 같은 순서로 적용한 결과 비교
+# matched <이름> <출력> <기대 결과>: typos-matcher.json의 여러 줄 패턴을 러너와 같은 순서로 적용한 결과 비교
 matched() {
   local got
   got="$(node -e '
@@ -235,7 +235,7 @@ matched() {
       }
       console.log([found.file, found.line, found.column, found.message].join("|"));
     });' "$repo/actions/lint/typos-matcher.json" <<<"$2")"
-  if [ "$got" = "b c.txt|2|8|\`$typo\` should be \`receive\`" ]; then pass "$1"; else fail "$1 (결과 $got)"; fi
+  if [ "$got" = "$3" ]; then pass "$1"; else fail "$1 (결과 $got)"; fi
 }
 
 group_all() {
@@ -260,10 +260,18 @@ group_all() {
   has "AC-13 shellcheck" 'a.sh:2:1: warning: '
   has "AC-13 actionlint" '.github/workflows/a.yml:7:'
   # AC-16: 터미널 환경에 따라 달라지는 위치 기호 두 가지
-  matched "AC-16 typos" "$out"
-  matched "AC-16 typos ASCII 기호" "$(sed 's/╭▸/-->/' <<<"$out")"
-  matched "AC-16 typos 유니코드 기호" "$(sed 's/-->/╭▸/' <<<"$out")"
+  local want="b c.txt|2|8|\`$typo\` should be \`receive\`"
+  matched "AC-16 typos" "$out" "$want"
+  matched "AC-16 typos ASCII 기호" "$(sed 's/╭▸/-->/' <<<"$out")" "$want"
+  matched "AC-16 typos 유니코드 기호" "$(sed 's/-->/╭▸/' <<<"$out")" "$want"
   has "AC-13 matcher 해제" '::remove-matcher owner=actionlint::'
+
+  # AC-16: 소비 레포가 금지한 단어는 메시지 형식이 다름
+  new_repo
+  printf '[default.extend-words]\nfoobar = ""\n[files]\nextend-exclude = ["_typos.toml"]\n' | put _typos.toml
+  printf 'ok\nplease foobar\n' | put a.txt
+  all_hooks "AC-16 금지한 단어로 실패" 1 true
+  matched "AC-16 typos 금지한 단어" "$out" 'a.txt|2|8|`foobar` is disallowed'
 
   new_repo
   workflow 'echo ok' | put .github/workflows/a.yml

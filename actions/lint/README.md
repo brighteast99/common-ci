@@ -62,7 +62,9 @@ repos:
 | shellcheck | 바로 윗줄에 `# shellcheck disable=<코드>` | `.shellcheckrc` |
 | actionlint | `run` 블록 안에서만 `# shellcheck disable=<코드>` | `.github/actionlint.yaml` |
 | check-jsonschema | 없습니다. | 없습니다. |
-| typos | 줄 끝 주석(`#`, `//`, `<!--`)에 `spellchecker:disable-line` | `_typos.toml` 등 [typos가 지원하는 설정 파일](https://github.com/crate-ci/typos/blob/master/docs/reference.md) |
+| typos | 줄 끝에 `# spellchecker:disable-line` | `_typos.toml` 등 [typos가 지원하는 설정 파일](https://github.com/crate-ci/typos/blob/master/docs/reference.md) |
+
+typos의 한 줄 제외는 `#`, `//`, `<!--` 주석에서 사용할 수 있습니다. `spellchecker:disable-line`은 주석 기호 바로 뒤에 적습니다. `# 메모 spellchecker:disable-line`처럼 다른 내용 뒤에 적으면 적용되지 않습니다.
 
 이름이나 식별자가 오타로 보고되면 레포 루트의 `_typos.toml`에 예외를 등록합니다.
 

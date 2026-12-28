@@ -57,7 +57,7 @@ analyze: passed
 | lint AC-12 | 통과 | `test-lint` job에서 위반이 없는 레포에 대한 액션 step이 성공함 |
 | lint AC-14 | 통과 | 내용의 오타는 파일, 줄, 열과 함께, 이름의 오타는 파일 이름과 함께 보고되고 실패. 오타가 없는 한국어와 영어 혼용 파일은 통과 |
 | lint AC-15 | 통과 | 레포의 `_typos.toml`에 등록한 단어와 제외한 경로를 보고하지 않음 |
-| lint AC-16 | 통과 | `all.sh`의 출력에 `typos-matcher.json`의 정규식을 적용하면 이름에 공백이 있는 파일의 경로, 줄, 열, 메시지가 나옴. 위치 기호 두 가지 모두 확인 |
+| lint AC-16 | 통과 | `all.sh`의 출력에 `typos-matcher.json`의 정규식을 적용하면 이름에 공백이 있는 파일의 경로, 줄, 열, 메시지가 나옴. 위치 기호 두 가지와 메시지 형식 두 가지(교정 제안, 금지한 단어) 모두 확인 |
 | repo-ci AC-2 | 통과 | `detect-changes.test.sh` 통과. `defaults/_typos.toml`만 바꾸면 lint 테스트만 실행 대상 |
 | repo-ci AC-9 | 통과 | Linux와 Windows의 Git Bash에서 개발용 훅 여섯 개가 모든 파일을 통과. 커밋 중단은 이 변경의 영향을 받지 않아 다시 확인하지 않음 |
 | repo-ci AC-10 | 통과 | `all.sh`와 `tests/repo-ci/run.sh` 통과. `_typos.toml`의 예외 두 개에 뜻을 적은 주석이 있음 |
