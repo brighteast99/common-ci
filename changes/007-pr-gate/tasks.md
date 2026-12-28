@@ -9,7 +9,7 @@ analyze: passed
 
 T-1부터 T-7까지는 로컬에서 끝낼 수 있습니다. T-8과 T-9는 push나 외부 저장소의 변경이 필요하므로, 실행하기 전에 각각 승인을 받습니다.
 
-- [ ] T-1 (D-2): 변경 판정을 스크립트로 분리하고, 부품 테스트 워크플로를 `workflow_call`로 바꿉니다.
+- [x] T-1 (D-2): 변경 판정을 스크립트로 분리하고, 부품 테스트 워크플로를 `workflow_call`로 바꿉니다.
   - 대상 파일: `tests/repo-ci/detect-changes.sh`, `tests/repo-ci/detect-changes.test.sh`, `.github/workflows/internal-test-actions.yml`
   - 완료 조건:
     - 판정 스크립트가 표준 입력의 파일 목록으로 부품별 플래그와 `repo-ci` 플래그를 출력하고, 경로 패턴이 plan D-2, D-3과 같습니다.
