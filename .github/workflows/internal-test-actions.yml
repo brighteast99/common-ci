@@ -103,6 +103,12 @@ jobs:
       - run: tests/notify-discord/run.sh
         shell: bash
 
+      # 러너에서 action.yml을 불러와 실행되는지 확인: 주소가 비어 있어 전송 없이 warning만 남김
+      - uses: $/actions/notify-discord
+        with:
+          webhook-url: ""
+          title: 러너 실행 확인
+
   test-tool-runtime:
     needs: detect-changes
     if: needs.detect-changes.outputs.tool-runtime == 'true'

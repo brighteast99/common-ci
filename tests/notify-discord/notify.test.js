@@ -53,7 +53,7 @@ async function call({ steps = [saved], repository = 'octo/app', elapsedMs = 0, .
       const step = steps[Math.min(requests.length, steps.length - 1)];
       requests.push({ url, options, payload: JSON.parse(options.body) });
       clock += elapsedMs;
-      return step();
+      return step(options);
     },
     sleep: async ms => { waits.push(ms); clock += ms; },
     now: () => clock,
@@ -132,6 +132,12 @@ test('AC-4: 링크 버튼은 메시지의 맨 아래에 지정한 순서대로 �
     { type: TYPE.button, style: 5, label: '실행 로그 확인', url: 'https://a.test/1' },
     { type: TYPE.button, style: 5, label: 'code scanning 확인', url: 'https://a.test/2?q=is%3Aopen' },
   ]);
+});
+
+test('AC-4: 버튼은 다섯 개까지 표시', async () => {
+  const r = await call({ buttons: 'b | https://a.test\n'.repeat(5) });
+  assert.deepEqual(r.log.failed, []);
+  assert.equal(r.find(TYPE.actionRow).components.length, 5);
 });
 
 test('AC-5: 상태마다 다른 강조 색', async () => {
@@ -270,6 +276,30 @@ test('AC-11: 계속되는 오류, 거절, 긴 대기 시간은 실패', async ()
   const slow = await call({ steps: [() => respond(429, { retry_after: 40 })], elapsedMs: 15000 });
   assert.ok(slow.clock <= 120000, `${slow.clock}ms`);
   assert.equal(slow.log.failed.length, 1);
+});
+
+test('AC-11: 응답이 없는 요청은 시간 제한으로 중단하고 다시 시도', async t => {
+  const timeouts = [];
+  t.mock.method(AbortSignal, 'timeout', ms => {
+    timeouts.push(ms);
+    return AbortSignal.abort(new DOMException('timed out', 'TimeoutError'));
+  });
+  const hang = ({ signal }) => { signal.throwIfAborted(); };
+  const r = await call({ steps: [hang] });
+  assert.deepEqual(timeouts, [15000, 15000, 15000, 15000]);
+  assert.match(r.log.failed[0], /응답 시간 초과, 4회 시도/);
+
+  // 남은 전체 시간이 15초보다 짧으면 그 시간까지만 대기
+  timeouts.length = 0;
+  await call({ steps: [() => respond(429, { retry_after: 33 })], elapsedMs: 15000 });
+  assert.deepEqual(timeouts, [15000, 15000, 14000]);
+});
+
+test('AC-11: 리디렉션은 따라가지 않고 실패', async () => {
+  const r = await call({ steps: [() => respond(302, {}, { location: 'https://example.com/' })] });
+  assert.equal(r.requests.length, 1);
+  assert.equal(r.requests[0].options.redirect, 'manual');
+  assert.match(r.log.failed[0], /HTTP 302/);
 });
 
 test('AC-12: 멘션 형식의 문자열이 있어도 호출 차단', async () => {
