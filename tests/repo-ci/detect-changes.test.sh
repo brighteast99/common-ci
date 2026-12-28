@@ -29,6 +29,7 @@ expect() {
 # 부품과 관련 없는 파일
 expect "" LICENSE
 expect "" README.md AGENTS.md specs/lint/spec.md changes/006-lint/plan.md
+expect "" _typos.toml
 expect "" .github/dependabot.yml .github/workflows/README.md
 expect "" ""
 
@@ -50,6 +51,7 @@ expect "lint" actions/lint/action.yml
 expect "lint" scripts/lint/all.sh
 expect "lint" tests/lint/run.sh
 expect "lint" defaults/.yamllint.yml
+expect "lint" defaults/_typos.toml
 expect "lint repo-ci" .pre-commit-hooks.yaml
 expect "repo-ci" .pre-commit-config.yaml
 expect "repo-ci" .github/actionlint.yaml

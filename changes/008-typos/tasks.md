@@ -12,7 +12,7 @@ analyze: passed
   - 완료 조건: 훅이 plan D-2의 대상과 옵션으로 실행되고, 인라인 예외 주석과 소비 레포의 설정이 적용됩니다.
   - 검증 방법: Linux와 Windows의 Git Bash에서 `tests/lint/run.sh`의 lint AC-6, AC-7, AC-8, AC-14, AC-15가 통과합니다.
   - 선행 작업: 없음
-- [ ] T-2 (D-4, D-7): lint 액션의 전체 실행에 typos를 포함하고 annotation을 연결합니다.
+- [x] T-2 (D-4, D-7): lint 액션의 전체 실행에 typos를 포함하고 annotation을 연결합니다.
   - 대상 파일: `scripts/lint/all.sh`, `actions/lint/typos-matcher.json`, `actions/lint/action.yml`, `tests/lint/run.sh`
   - 완료 조건: 전체 실행이 typos의 위반으로 실패하고, 출력에서 파일, 줄, 열, 메시지를 읽을 수 있습니다.
   - 검증 방법: Linux에서 `tests/lint/run.sh all`이 통과합니다(lint AC-11, AC-16).
@@ -22,7 +22,7 @@ analyze: passed
   - 완료 조건: 이 레포 전체가 lint 훅 여섯 개를 통과하고, 기본 설정을 바꾼 PR에서 lint 테스트가 실행 대상이 됩니다.
   - 검증 방법: `scripts/lint/all.sh`, `tests/repo-ci/run.sh`, `tests/repo-ci/detect-changes.test.sh`가 통과하고, Windows의 Git Bash에서 개발용 훅이 모든 파일을 통과합니다(repo-ci AC-2, AC-9, AC-10).
   - 선행 작업: T-2
-- [ ] T-4 (D-6): 매뉴얼과 카탈로그를 갱신합니다.
+- [x] T-4 (D-6): 매뉴얼과 카탈로그를 갱신합니다.
   - 대상 파일: `actions/lint/README.md`, `README.md`
   - 완료 조건: 매뉴얼에 typos의 검사 대상과 예외 처리 방법이 있고, 카탈로그에 훅이 있습니다.
   - 검증 방법: 매뉴얼을 `.pre-commit-hooks.yaml`, `defaults/_typos.toml`과 대조합니다.

@@ -38,3 +38,9 @@ repos:
         language: script
         types: [yaml]
         files: (^|/)action\.ya?ml$
+
+      - id: typos
+        name: typos
+        entry: scripts/lint/typos.sh
+        language: script
+        types: [text]

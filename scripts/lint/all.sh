@@ -5,7 +5,7 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-hooks=(yamllint shellcheck actionlint check-github-workflows check-github-actions)
+hooks=(yamllint shellcheck actionlint check-github-workflows check-github-actions typos)
 
 config="$(mktemp)"
 trap 'rm -f "$config"' EXIT

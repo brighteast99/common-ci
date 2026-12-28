@@ -33,7 +33,7 @@ PR 검사를 job으로 조립하고 결과를 job 하나로 판정하는 예시�
 | 이름 | 설명 |
 | ---- | ---- |
 | [check-needs](actions/check-needs/README.md) | `needs`에 나열한 job의 결과를 판정합니다. 건너뛰거나 실패해도 되는 job은 허용 목록으로 지정합니다. |
-| [lint](actions/lint/README.md) | YAML, 셸 스크립트, 워크플로와 액션 정의를 lint hook 다섯 개로 검사합니다. |
+| [lint](actions/lint/README.md) | YAML, 셸 스크립트, 워크플로와 액션 정의의 문제와 텍스트 파일의 오타를 lint hook 여섯 개로 검사합니다. |
 | [pr-comment](actions/pr-comment/README.md) | PR에 코멘트를 남깁니다. key로 구분한 이전 코멘트를 고치거나 지울 수 있습니다. |
 | [security-scan](actions/security-scan/README.md) | 워크플로와 액션 정의의 보안 문제를 zizmor와 poutine으로 검사하고, 결과를 code scanning에 업로드합니다. |
 | [setup-mise](actions/setup-mise/README.md) | 이 레포가 고정한 버전의 mise를 설치합니다. 호출한 레포의 도구는 설치하지 않습니다. |
@@ -53,6 +53,7 @@ PR 검사를 job으로 조립하고 결과를 job 하나로 판정하는 예시�
 | [actionlint](actions/lint/README.md) | 워크플로와 `run` 블록을 정적 분석합니다. |
 | [check-github-workflows](actions/lint/README.md) | 워크플로가 GitHub 스키마에 맞는지 검증합니다. |
 | [check-github-actions](actions/lint/README.md) | 액션 정의가 GitHub 스키마에 맞는지 검증합니다. |
+| [typos](actions/lint/README.md) | 텍스트 파일의 이름과 내용에서 영어 오타를 찾습니다. |
 
 ## 라이선스
 

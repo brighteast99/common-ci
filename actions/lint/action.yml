@@ -1,6 +1,6 @@
 name: lint
 description: >
-  체크아웃한 레포의 YAML, 셸 스크립트, 워크플로, 액션 정의를 lint 훅 전체로 검사
+  체크아웃한 레포의 YAML, 셸 스크립트, 워크플로, 액션 정의와 텍스트 파일의 오타를 lint 훅 전체로 검사
 
 runs:
   using: composite

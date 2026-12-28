@@ -39,3 +39,10 @@
   language: script
   types: [yaml]
   files: (^|/)action\.ya?ml$
+
+- id: typos
+  name: typos
+  description: 텍스트 파일의 이름과 내용에서 영어 오타 검사
+  entry: scripts/lint/typos.sh
+  language: script
+  types: [text]
