@@ -44,7 +44,7 @@ T-1부터 T-7까지는 로컬에서 끝낼 수 있습니다. T-8과 T-9는 push�
   - 완료 조건: `github-actions` 생태계에 `cooldown.default-days: 7`이 있습니다.
   - 검증 방법: zizmor의 `dependabot-cooldown` 발견 항목이 없어졌는지 확인합니다(repo-ci AC-12).
   - 선행 작업: 없음
-- [ ] T-6 (D-8): 조립 예시와 레포 문서를 갱신합니다.
+- [x] T-6 (D-8): 조립 예시와 레포 문서를 갱신합니다.
   - 대상 파일: `actions/check-needs/README.md`, `README.md`, `AGENTS.md`
   - 완료 조건: 예시와 조립 조건 다섯 가지, 루트 README의 링크, AGENTS.md의 내용이 plan D-8과 같습니다.
   - 검증 방법: 예시를 임시 워크플로 파일로 옮겨 actionlint와 워크플로 스키마 검증을 실행합니다. 문서에 적은 경로와 규칙을 실제 파일과 대조합니다. 예시의 실제 실행 결과는 T-9에서 확인합니다.
