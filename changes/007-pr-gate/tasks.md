@@ -55,7 +55,7 @@ T-1부터 T-7까지는 로컬에서 끝낼 수 있습니다. T-8과 T-9는 push�
   - 검증 방법:
     - Linux 컨테이너에서 `scripts/lint/all.sh`가 통과합니다(repo-ci AC-10).
     - Linux 컨테이너와 Windows의 Git Bash에서 개발용 훅을 전체 파일에 실행하면 통과합니다. 임시 사본에 훅을 설치하고 warning 수준의 문제가 있는 스크립트를 커밋하면 커밋이 중단됩니다(repo-ci AC-9).
-    - Linux 컨테이너에서 `scripts/security-scan/scan.sh`를 실행하면 대기 기간과 과도한 권한에 대한 발견 항목이 없습니다. 쓰기 권한은 게이트의 `security-scan`, `pr-gate` job에만 있습니다(repo-ci AC-12, AC-14).
+    - Linux 컨테이너에서 `scripts/security-scan/scan.sh`를 실행하면 대기 기간과 과도한 권한에 대한 발견 항목이 없습니다. 게이트에서 쓰기 권한이 있는 job은 `security-scan`과 `pr-gate`뿐입니다(repo-ci AC-12, AC-14).
   - 선행 작업: T-1, T-2, T-3, T-4, T-5, T-6
 - [ ] T-8 (D-1, D-2): GitHub 호스트 러너에서 게이트를 확인합니다.
   - 대상: 이 변경의 PR, 변경 브랜치를 base로 하는 임시 PR
