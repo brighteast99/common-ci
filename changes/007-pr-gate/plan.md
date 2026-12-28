@@ -1,7 +1,7 @@
 ---
 id: "007"
 change: ./change.md
-status: approved
+status: done
 ---
 
 # 007 이 레포의 PR 게이트와 정기 보안 검사 구현 계획

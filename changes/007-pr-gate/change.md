@@ -1,6 +1,6 @@
 ---
 id: "007"
-status: approved
+status: done
 specs: [repo-ci]
 clarify: approved
 ---

@@ -1,7 +1,7 @@
 ---
 id: "007"
 plan: ./plan.md
-status: approved
+status: done
 analyze: passed
 ---
 
