@@ -34,7 +34,7 @@ T-1부터 T-7까지는 로컬에서 끝낼 수 있습니다. T-8과 T-9는 push�
   - 완료 조건: 트리거, job 네 개, job별 권한, `concurrency`가 plan D-1과 같습니다.
   - 검증 방법: 워크플로 파일을 plan D-1의 표와 대조하고, actionlint와 워크플로 스키마 검증 훅이 통과하는지 확인합니다. 실제 실행 결과는 T-8에서 확인합니다.
   - 선행 작업: T-2
-- [ ] T-4 (D-6): main의 보안 검사 워크플로를 작성합니다.
+- [x] T-4 (D-6): main의 보안 검사 워크플로를 작성합니다.
   - 대상 파일: `.github/workflows/security-scan.yml`
   - 완료 조건: main의 `push`와 매주 월요일 00:17 UTC의 `schedule`로 실행되고, job의 step과 권한이 게이트의 `security-scan` job과 같습니다.
   - 검증 방법: 워크플로 파일의 일정과 권한을 plan D-6과 대조하고, actionlint와 워크플로 스키마 검증 훅이 통과하는지 확인합니다. 실제 실행 결과는 main 반영 후 확인합니다.

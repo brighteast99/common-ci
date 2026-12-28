@@ -1,0 +1,26 @@
+name: security-scan
+
+# main의 보안 검사: PR의 검사는 pr-gate.yml이 같은 step과 권한으로 실행
+# concurrency 미사용: 커밋마다 분석을 남기기 위해 이전 실행 유지
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 매주 월요일 00:17 UTC: 부하가 몰려 지연되기 쉬운 정각 회피
+    - cron: "17 0 * * 1"
+
+permissions: {}
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: $/actions/security-scan
