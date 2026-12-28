@@ -2,7 +2,7 @@
 id: "007"
 status: approved
 specs: [repo-ci]
-clarify: draft
+clarify: approved
 ---
 
 # 007 이 레포의 PR 게이트와 정기 보안 검사
@@ -72,7 +72,17 @@ clarify: draft
 
 ## clarify
 
-<!-- change.md 승인 후 작성 -->
+### C-1. `jdx/mise-action`에 대한 공급망 분석 발견 항목의 처리
+
+- 관점: 판정 기준
+- 답: 보안 검사의 기본 설정은 바꾸지 않고, code scanning에서 알림을 닫아 처리합니다. 이 발견 항목(poutine의 `github_action_from_unverified_creator_used`, 심각도 note)은 제작자가 인증 목록에 없다는 사실만 알리며, 해당 액션은 전체 커밋 SHA로 고정되어 있습니다. 기본 설정은 소비 레포에도 적용되므로, 이 레포에만 해당하는 판단을 넣지 않습니다. `actions/setup-mise/action.yml`에서 해당 줄의 위치가 바뀌면 알림이 다시 열릴 수 있습니다. 알림은 이 변경을 main에 반영한 뒤 닫습니다.
+- 반영: 변경 없음
+
+### C-2. 소비 레포용 조립 예시의 위치
+
+- 관점: 범위의 경계
+- 답: `actions/check-needs/README.md`의 집계 job 예시를 lint, 보안 검사, 자체 테스트를 포함한 PR 게이트 예시로 확장하고, 루트 `README.md`에서 링크합니다. 루트 `README.md`에 직접 넣는 안은 레포 소개와 부품 목록만 두는 문서 규칙에 예외가 필요하고, `.github/workflows/README.md`에 넣는 안은 게이트도 호출해서 쓰는 워크플로로 오해할 수 있어 고르지 않았습니다.
+- 반영: 변경 없음(FR-14의 문서 위치만 정함)
 
 ## 의사결정
 
