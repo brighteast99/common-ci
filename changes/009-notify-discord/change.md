@@ -1,7 +1,7 @@
 ---
 id: "009"
 status: draft
-specs: [discord-notify]
+specs: [notify-discord]
 clarify: draft
 ---
 
@@ -26,44 +26,44 @@ clarify: draft
 
 | 기능 | ID | 구분 | 내용 |
 | --- | --- | --- | --- |
-| discord-notify | FR-1 | 추가 | 웹훅 주소로 메시지 하나 전송 |
-| discord-notify | FR-2 | 추가 | 레포 이름을 가장 큰 제목으로 자동 표시 |
-| discord-notify | FR-3 | 추가 | 호출자가 지정한 제목 표시, 빈 제목은 실패 |
-| discord-notify | FR-4 | 추가 | 선택 입력인 요약 표시 |
-| discord-notify | FR-5 | 추가 | 상세 항목을 접힌 상태로 표시 |
-| discord-notify | FR-6 | 추가 | 호출자가 지정한 이름과 주소로 링크 버튼 표시 |
-| discord-notify | FR-7 | 추가 | 상태별 강조 색 |
-| discord-notify | FR-8 | 추가 | 글 길이 제한 초과 시 자르기 |
-| discord-notify | FR-9 | 추가 | 상세 항목 개수 제한 초과 시 생략한 수 표시 |
-| discord-notify | FR-10 | 추가 | 잘못된 상세 항목과 버튼은 전송 전에 실패 |
-| discord-notify | FR-11 | 추가 | 웹훅 주소가 비어 있으면 경고 후 성공 |
-| discord-notify | FR-12 | 추가 | Discord 웹훅 주소가 아니면 요청 없이 실패 |
-| discord-notify | FR-13 | 추가 | 일시적인 오류 재시도 |
-| discord-notify | FR-14 | 추가 | 전송 실패 시 실행 실패 |
-| discord-notify | FR-15 | 추가 | 저장 확인을 받은 경우에만 성공 |
-| discord-notify | FR-16 | 추가 | 멘션 호출 차단 |
-| discord-notify | FR-17 | 추가 | 상세 항목과 버튼을 한 줄에 하나씩 `이름 \| 값`으로 전달 |
-| discord-notify | FR-18 | 추가 | 상세 파일을 읽지 못해도 알림 전송 |
-| discord-notify | NFR-1 | 추가 | 웹훅 주소 노출 방지 |
-| discord-notify | NFR-2 | 추가 | 입력값이 명령이나 표현식으로 실행되지 않음 |
-| discord-notify | NFR-3 | 추가 | 레포 이름과 제목을 글자 그대로 표시 |
-| discord-notify | NFR-4 | 추가 | 재시도를 포함한 실행 시간 상한 |
-| discord-notify | AC-1 | 추가 | 기본 전송 검수 |
-| discord-notify | AC-2 | 추가 | 잘못된 입력 검수 |
-| discord-notify | AC-3 | 추가 | 요약과 상세 항목 검수 |
-| discord-notify | AC-4 | 추가 | 링크 버튼 검수 |
-| discord-notify | AC-5 | 추가 | 상태별 색 검수 |
-| discord-notify | AC-6 | 추가 | 글 길이 제한 검수 |
-| discord-notify | AC-7 | 추가 | 상세 항목 개수 제한 검수 |
-| discord-notify | AC-8 | 추가 | 웹훅 주소가 없는 실행 검수 |
-| discord-notify | AC-9 | 추가 | 잘못된 웹훅 주소 검수 |
-| discord-notify | AC-10 | 추가 | 재시도 검수 |
-| discord-notify | AC-11 | 추가 | 전송 실패 검수 |
-| discord-notify | AC-12 | 추가 | 멘션 차단 검수 |
-| discord-notify | AC-13 | 추가 | 웹훅 주소 노출 방지 검수 |
-| discord-notify | AC-14 | 추가 | 인젝션 방지와 글자 그대로 표시 검수 |
-| discord-notify | AC-15 | 추가 | 상세 항목과 버튼의 형식 검수 |
-| discord-notify | AC-16 | 추가 | 없는 상세 파일 검수 |
+| notify-discord | FR-1 | 추가 | 웹훅 주소로 메시지 하나 전송 |
+| notify-discord | FR-2 | 추가 | 레포 이름을 가장 큰 제목으로 자동 표시 |
+| notify-discord | FR-3 | 추가 | 호출자가 지정한 제목 표시, 빈 제목은 실패 |
+| notify-discord | FR-4 | 추가 | 선택 입력인 요약 표시 |
+| notify-discord | FR-5 | 추가 | 상세 항목을 접힌 상태로 표시 |
+| notify-discord | FR-6 | 추가 | 호출자가 지정한 이름과 주소로 링크 버튼 표시 |
+| notify-discord | FR-7 | 추가 | 상태별 강조 색 |
+| notify-discord | FR-8 | 추가 | 글 길이 제한 초과 시 자르기 |
+| notify-discord | FR-9 | 추가 | 상세 항목 개수 제한 초과 시 생략한 수 표시 |
+| notify-discord | FR-10 | 추가 | 잘못된 상세 항목과 버튼은 전송 전에 실패 |
+| notify-discord | FR-11 | 추가 | 웹훅 주소가 비어 있으면 경고 후 성공 |
+| notify-discord | FR-12 | 추가 | Discord 웹훅 주소가 아니면 요청 없이 실패 |
+| notify-discord | FR-13 | 추가 | 일시적인 오류 재시도 |
+| notify-discord | FR-14 | 추가 | 전송 실패 시 실행 실패 |
+| notify-discord | FR-15 | 추가 | 저장 확인을 받은 경우에만 성공 |
+| notify-discord | FR-16 | 추가 | 멘션 호출 차단 |
+| notify-discord | FR-17 | 추가 | 상세 항목과 버튼을 한 줄에 하나씩 `이름 \| 값`으로 전달 |
+| notify-discord | FR-18 | 추가 | 상세 파일을 읽지 못해도 알림 전송 |
+| notify-discord | NFR-1 | 추가 | 웹훅 주소 노출 방지 |
+| notify-discord | NFR-2 | 추가 | 입력값이 명령이나 표현식으로 실행되지 않음 |
+| notify-discord | NFR-3 | 추가 | 레포 이름과 제목을 글자 그대로 표시 |
+| notify-discord | NFR-4 | 추가 | 재시도를 포함한 실행 시간 상한 |
+| notify-discord | AC-1 | 추가 | 기본 전송 검수 |
+| notify-discord | AC-2 | 추가 | 잘못된 입력 검수 |
+| notify-discord | AC-3 | 추가 | 요약과 상세 항목 검수 |
+| notify-discord | AC-4 | 추가 | 링크 버튼 검수 |
+| notify-discord | AC-5 | 추가 | 상태별 색 검수 |
+| notify-discord | AC-6 | 추가 | 글 길이 제한 검수 |
+| notify-discord | AC-7 | 추가 | 상세 항목 개수 제한 검수 |
+| notify-discord | AC-8 | 추가 | 웹훅 주소가 없는 실행 검수 |
+| notify-discord | AC-9 | 추가 | 잘못된 웹훅 주소 검수 |
+| notify-discord | AC-10 | 추가 | 재시도 검수 |
+| notify-discord | AC-11 | 추가 | 전송 실패 검수 |
+| notify-discord | AC-12 | 추가 | 멘션 차단 검수 |
+| notify-discord | AC-13 | 추가 | 웹훅 주소 노출 방지 검수 |
+| notify-discord | AC-14 | 추가 | 인젝션 방지와 글자 그대로 표시 검수 |
+| notify-discord | AC-15 | 추가 | 상세 항목과 버튼의 형식 검수 |
+| notify-discord | AC-16 | 추가 | 없는 상세 파일 검수 |
 
 ## 범위에서 제외하는 것
 
@@ -73,6 +73,18 @@ clarify: draft
 - 같은 내용의 알림을 반복해서 보내지 않게 하는 기능은 다루지 않습니다.
 
 ## clarify
+
+### C-1. 상세 항목의 파일이 없는 경우
+
+- 관점: 시나리오의 예외
+- 답: 내용을 읽지 못했다는 문구를 표시하고 알림은 보냅니다. 검사가 중간에 멈춰 결과 파일을 만들지 못한 때가 알림이 가장 필요한 때이므로, 입력 오류로 처리해 실패시키지 않습니다.
+- 반영: FR-18, AC-16
+
+### C-2. Discord의 응답을 받지 못한 경우
+
+- 관점: 시나리오의 예외
+- 답: 다시 시도합니다. Discord가 메시지를 저장한 뒤 응답만 끊긴 경우에는 같은 알림이 두 번 표시될 수 있지만, 알림이 누락되는 것보다 낫습니다.
+- 반영: FR-13
 
 ## 의사결정
 
@@ -107,7 +119,7 @@ clarify: draft
 - 결정: (a). 사람이 읽고 고치기 쉽고, 도구 출력의 특수문자를 호출자가 처리하지 않아도 됩니다.
 - 결정 주체: Donghwan Kim
 
-### Q-4. 액션의 이름 [미결]
+### Q-4. 액션의 이름 [결정]
 
 - 배경: 디렉터리 이름이 곧 공개 경로이므로 나중에 바꾸면 breaking change가 됩니다. 이 레포의 액션 이름은 대부분 동사와 목적어 순서입니다(`check-needs`, `setup-mise`).
 - 선택지:
@@ -115,5 +127,5 @@ clarify: draft
   - (b) `send-discord`: 보낸다는 뜻은 분명하지만 알림이라는 용도가 드러나지 않습니다.
   - (c) `alert-discord`: 성공이나 릴리스 알림에도 쓰는 기능인데 경보로 읽힐 수 있습니다.
   - (d) `discord-notify`: 목적어가 동사 앞에 와서 어순이 맞지 않아 기각했습니다.
-- 결정:
-- 결정 주체:
+- 결정: (a). 이 레포의 다른 액션과 어순이 같고, 알림이라는 용도와 받는 곳이 이름에 드러납니다.
+- 결정 주체: Donghwan Kim
