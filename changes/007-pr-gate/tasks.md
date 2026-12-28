@@ -19,7 +19,7 @@ T-1부터 T-7까지는 로컬에서 끝낼 수 있습니다. T-8과 T-9는 push�
     - Linux 컨테이너와 Windows의 Git Bash에서 `tests/repo-ci/detect-changes.test.sh`가 통과합니다(repo-ci AC-2, AC-3). 테스트는 문서만 바꾼 목록에서 모든 플래그가 `false`인지도 확인합니다.
     - 패턴 하나를 임시로 지우면 이 테스트가 실패합니다.
   - 선행 작업: 없음
-- [ ] T-2 (D-3, D-4, D-5): lint 예외와 개발용 훅을 추가하고, 이를 확인하는 테스트를 작성합니다.
+- [x] T-2 (D-3, D-4, D-5): lint 예외와 개발용 훅을 추가하고, 이를 확인하는 테스트를 작성합니다.
   - 대상 파일: `.github/actionlint.yaml`, `.pre-commit-config.yaml`, `tests/repo-ci/run.sh`, `.github/workflows/internal-test-actions.yml`
   - 완료 조건:
     - 예외는 plan D-4의 세 묶음뿐이고, 묶음마다 이슈 링크 주석이 있습니다.

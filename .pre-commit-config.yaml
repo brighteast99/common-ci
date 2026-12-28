@@ -1,0 +1,40 @@
+# 이 레포를 수정할 때 사용하는 개발용 훅
+# repo: local: 커밋하지 않은 lint 스크립트의 수정도 바로 적용
+# 훅 정의: .pre-commit-hooks.yaml과 같은 내용과 순서 유지, tests/repo-ci/run.sh로 확인
+repos:
+  - repo: local
+    hooks:
+      - id: yamllint
+        name: yamllint
+        entry: scripts/lint/yamllint.sh
+        language: script
+        types: [yaml]
+
+      - id: shellcheck
+        name: shellcheck
+        entry: scripts/lint/shellcheck.sh
+        language: script
+        types: [shell]
+        # shellcheck 미지원 셸
+        exclude_types: [csh, tcsh, zsh]
+
+      - id: actionlint
+        name: actionlint
+        entry: scripts/lint/actionlint.sh
+        language: script
+        types: [yaml]
+        files: ^\.github/workflows/
+
+      - id: check-github-workflows
+        name: check-github-workflows
+        entry: scripts/lint/check-github-workflows.sh
+        language: script
+        types: [yaml]
+        files: ^\.github/workflows/
+
+      - id: check-github-actions
+        name: check-github-actions
+        entry: scripts/lint/check-github-actions.sh
+        language: script
+        types: [yaml]
+        files: (^|/)action\.ya?ml$

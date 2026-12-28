@@ -22,6 +22,7 @@ jobs:
       tool-runtime: ${{ steps.scan.outputs.tool-runtime }}
       security-scan: ${{ steps.scan.outputs.security-scan }}
       lint: ${{ steps.scan.outputs.lint }}
+      repo-ci: ${{ steps.scan.outputs.repo-ci }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -177,3 +178,22 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: common-ci/tests/lint/run.sh
+
+  test-repo-ci:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.repo-ci == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: $/actions/setup-mise
+
+      # GITHUB_TOKEN: aqua 도구 다운로드 시 GitHub API 미인증 호출 한도 회피
+      - shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: tests/repo-ci/run.sh
