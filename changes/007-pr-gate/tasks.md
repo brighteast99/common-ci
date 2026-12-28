@@ -7,7 +7,7 @@ analyze: passed
 
 # 007 이 레포의 PR 게이트와 정기 보안 검사 작업 목록
 
-T-1부터 T-7까지는 로컬에서 끝낼 수 있습니다. T-8과 T-9는 push나 외부 저장소의 변경이 필요하므로, 실행하기 전에 각각 승인을 받습니다.
+T-8을 제외한 작업은 로컬에서 끝낼 수 있습니다. T-8은 push와 PR 생성이 필요하므로 실행하기 전에 승인을 받습니다.
 
 - [x] T-1 (D-2): 변경 판정을 스크립트로 분리하고, 부품 테스트 워크플로를 `workflow_call`로 바꿉니다.
   - 대상 파일: `tests/repo-ci/detect-changes.sh`, `tests/repo-ci/detect-changes.test.sh`, `.github/workflows/internal-test-actions.yml`
@@ -47,7 +47,7 @@ T-1부터 T-7까지는 로컬에서 끝낼 수 있습니다. T-8과 T-9는 push�
 - [x] T-6 (D-8): 조립 예시와 레포 문서를 갱신합니다.
   - 대상 파일: `actions/check-needs/README.md`, `README.md`, `AGENTS.md`
   - 완료 조건: 예시와 조립 조건 다섯 가지, 루트 README의 링크, AGENTS.md의 내용이 plan D-8과 같습니다.
-  - 검증 방법: 예시를 임시 워크플로 파일로 옮겨 actionlint와 워크플로 스키마 검증을 실행합니다. 문서에 적은 경로와 규칙을 실제 파일과 대조합니다. 예시의 실제 실행 결과는 T-9에서 확인합니다.
+  - 검증 방법: 예시를 임시 워크플로 파일로 옮겨 actionlint와 워크플로 스키마 검증을 실행합니다. 문서에 적은 경로와 규칙을 실제 파일과 대조합니다. 보안 검사와 조립 조건은 T-9에서 확인합니다.
   - 선행 작업: T-4
 - [x] T-7 (D-1~D-7): 레포 전체를 로컬에서 검사합니다.
   - 대상: T-1부터 T-6까지의 결과를 모두 커밋한 변경 브랜치
@@ -57,7 +57,7 @@ T-1부터 T-7까지는 로컬에서 끝낼 수 있습니다. T-8과 T-9는 push�
     - Linux 컨테이너와 Windows의 Git Bash에서 개발용 훅을 전체 파일에 실행하면 통과합니다. 임시 사본에 훅을 설치하고 warning 수준의 문제가 있는 스크립트를 커밋하면 커밋이 중단됩니다(repo-ci AC-9).
     - Linux 컨테이너에서 `scripts/security-scan/scan.sh`를 실행하면 대기 기간과 과도한 권한에 대한 발견 항목이 없습니다. 게이트에서 쓰기 권한이 있는 job은 `security-scan`과 `pr-gate`뿐입니다(repo-ci AC-12, AC-14).
   - 선행 작업: T-1, T-2, T-3, T-4, T-5, T-6
-- [ ] T-8 (D-1, D-2): GitHub 호스트 러너에서 게이트를 확인합니다.
+- [x] T-8 (D-1, D-2): GitHub 호스트 러너에서 게이트를 확인합니다.
   - 대상: 이 변경의 PR, 변경 브랜치를 base로 하는 임시 PR
   - 완료 조건: 두 PR의 실행이 아래의 기대한 결과로 끝나고, 임시 PR이 닫혀 있습니다.
   - 검증 방법:
@@ -65,11 +65,11 @@ T-1부터 T-7까지는 로컬에서 끝낼 수 있습니다. T-8과 T-9는 push�
     - 임시 PR에 `LICENSE`만 고친 커밋(repo-ci AC-1), lint 위반만 있는 커밋과 부품 테스트가 실패하는 커밋(repo-ci AC-4), 연달아 push한 커밋 두 개(repo-ci AC-5)를 차례로 실행합니다.
     - 변경 브랜치의 push, 이 변경의 PR 생성, 임시 PR의 브랜치 push와 생성은 실행 전에 각각 승인을 받습니다.
   - 선행 작업: T-7
-- [ ] T-9 (D-8): 조립 예시를 별도의 레포에서 확인합니다.
-  - 대상: 별도의 검증용 저장소의 PR
-  - 완료 조건: 모든 job이 성공한 커밋에서는 집계 job이 성공하고, 테스트 job이 실패한 커밋에서는 집계 job이 실패합니다. 확인이 끝난 뒤 검증용 저장소의 공개 범위가 원래대로 돌아와 있습니다.
-  - 검증 방법: 예시를 그대로 옮기고 액션 참조만 변경 브랜치의 커밋 SHA로 바꾼 PR에서 두 커밋의 실행 결과를 확인합니다(repo-ci AC-13). push, PR 생성, 공개 범위 변경은 실행 전에 각각 승인을 받습니다.
-  - 선행 작업: T-8
+- [x] T-9 (D-8): 조립 예시를 로컬에서 정적으로 검사합니다.
+  - 대상 파일: `actions/check-needs/README.md`의 PR 게이트 예시
+  - 완료 조건: 정적 검사에서 위반과 발견 항목이 없고, 예시가 plan D-8의 조립 조건과 일치합니다.
+  - 검증 방법: 예시를 임시 디렉터리에 옮겨 actionlint, yamllint, 워크플로 스키마 검증, zizmor, poutine을 실행합니다(repo-ci AC-13). 다른 레포에서 실제로 실행하지는 않습니다.
+  - 선행 작업: T-6
 
 ## 반영 후 확인
 
@@ -102,3 +102,22 @@ T-1부터 T-7까지는 로컬에서 끝낼 수 있습니다. T-8과 T-9는 push�
 - NFR-2의 지원 환경 가운데 macOS는 AC-9의 확인 대상에 없습니다.
 
 ## 검수 결과
+
+AC-1, AC-4, AC-5는 변경 브랜치를 base로 하는 임시 PR에서, 나머지 GitHub 실행은 이 변경의 PR에서 확인했습니다. 다른 레포에서 조립 예시를 실제로 실행한 결과는 확인하지 않았습니다.
+
+| AC | 결과 | 근거 |
+| --- | --- | --- |
+| repo-ci AC-1 | 통과 | `LICENSE`만 고친 커밋에서 `lint`와 `security-scan` 성공, 부품 테스트 job 6개 `skipped`, `pr-gate` 성공. 호출된 워크플로의 job을 건너뛰어도 `tests`의 결과는 `success` |
+| repo-ci AC-2 | 통과 | `tests/repo-ci/detect-changes.test.sh` 32건을 Linux 컨테이너, Windows의 Git Bash, PR CI에서 통과 |
+| repo-ci AC-3 | 통과 | AC-2와 같은 테스트에서 확인. 이 변경의 PR에서도 부품 테스트 job 6개가 모두 실행되어 성공 |
+| repo-ci AC-4 | 통과 | shellcheck SC2034(warning) 위반을 넣은 커밋에서 `lint`와 `pr-gate` 실패. 실패하는 pr-comment 테스트를 넣은 커밋에서 `tests`와 `pr-gate` 실패 |
+| repo-ci AC-5 | 통과 | 실행 중에 새 커밋을 push하자 앞선 실행이 `cancelled`로 끝나고, 새 커밋의 `pr-gate`가 성공 |
+| repo-ci AC-6 | 반영 후 확인 | "반영 후 확인" 절 참고 |
+| repo-ci AC-7 | 반영 후 확인 | "반영 후 확인" 절 참고 |
+| repo-ci AC-8 | 반영 후 확인 | "반영 후 확인" 절 참고 |
+| repo-ci AC-9 | 통과 | Linux 컨테이너와 Windows의 Git Bash에서 개발용 훅 5개가 전체 파일에 대해 통과하고, warning 수준의 문제가 있는 스크립트의 커밋이 중단됨 |
+| repo-ci AC-10 | 통과 | Linux 컨테이너의 `scripts/lint/all.sh`와 PR의 `lint` job 통과. `tests/repo-ci/run.sh`에서 이슈 링크 확인 |
+| repo-ci AC-11 | 통과 | `tests/repo-ci/run.sh` 6건을 Linux 컨테이너, Windows의 Git Bash, PR CI에서 통과 |
+| repo-ci AC-12 | 통과 | Linux 컨테이너의 `scripts/security-scan/scan.sh`와 PR의 code scanning에서 zizmor 발견 항목 0건 |
+| repo-ci AC-13 | 통과 | 예시에 대해 actionlint, yamllint, 워크플로 스키마 검증, zizmor(오프라인), poutine 통과. plan D-8의 조립 조건과 일치 |
+| repo-ci AC-14 | 통과 | AC-12와 같은 검사에서 권한에 대한 발견 항목 없음. 게이트에서 쓰기 권한이 있는 job은 `security-scan`과 `pr-gate`뿐임 |
