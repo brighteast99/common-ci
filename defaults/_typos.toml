@@ -1,0 +1,5 @@
+[default]
+extend-ignore-re = [
+  # 한 줄 제외: 줄 끝 주석에 spellchecker:disable-line
+  '(?Rm)^.*(#|//|<!--)\s*spellchecker:disable-line.*$',
+]

@@ -1,0 +1,10 @@
+# 이 레포의 typos 예외: 확인된 오탐만 추가, 예외마다 단어나 형식의 뜻 기록
+[default]
+extend-ignore-re = [
+  # 백틱으로 감싼 커밋 SHA
+  '`[0-9a-f]{7,40}`',
+]
+
+[default.extend-words]
+# 서드파티 액션 re-actors/alls-green의 이름
+alls = "alls"

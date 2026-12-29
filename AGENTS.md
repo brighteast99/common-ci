@@ -39,6 +39,7 @@ reusable workflow, composite action, pre-commit hook을 추가하거나 동작�
 | `.github/workflows/security-scan.yml` | main에 커밋이 반영될 때와 매주 한 번 보안 검사를 실행합니다. |
 | `.pre-commit-config.yaml` | 이 레포를 수정할 때 사용하는 개발용 훅입니다. 작업 디렉터리의 `scripts/lint/`를 실행합니다. |
 | `.github/actionlint.yaml` | 이 레포의 워크플로에 적용하는 actionlint 예외입니다. |
+| `_typos.toml` | 이 레포에 적용하는 typos 예외입니다. 확인된 오탐만 추가하고, 예외마다 단어나 형식의 뜻을 주석으로 적습니다. |
 | `tests/repo-ci/` | 바뀐 파일로 실행할 테스트를 정하는 `detect-changes.sh`와, 이 레포의 CI 설정을 확인하는 테스트입니다. |
 
 - 부품을 추가하거나 부품이 사용하는 파일을 바꾸면 `tests/repo-ci/detect-changes.sh`의 경로 패턴과 `detect-changes.test.sh`도 함께 고칩니다. 패턴에서 빠진 파일만 바꾼 PR에서는 필요한 테스트를 건너뜁니다.
