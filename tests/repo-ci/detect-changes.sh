@@ -16,6 +16,7 @@ flag() {
 
 flag pr-comment '^(actions|tests)/pr-comment/'
 flag check-needs '^(actions|tests)/check-needs/|^actions/pr-comment/'
+flag notify-discord '^(actions|tests)/notify-discord/'
 flag tool-runtime '^(actions/setup-mise|tests/tool-runtime)/|^scripts/run\.sh$|^mise\.toml$'
 flag security-scan '^(actions|scripts|tests)/security-scan/|^actions/setup-mise/|^defaults/\.(zizmor|poutine)\.yml$|^scripts/run\.sh$|^mise\.toml$'
 flag lint '^(actions|scripts|tests)/lint/|^actions/setup-mise/|^defaults/(\.yamllint\.yml|_typos\.toml)$|^scripts/run\.sh$|^mise\.toml$|^\.pre-commit-hooks\.yaml$'
