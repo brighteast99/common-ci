@@ -9,6 +9,7 @@
 "github:boostsecurityio/poutine" = "1.1.7"
 "aqua:koalaman/shellcheck" = "0.12.0"
 "aqua:rhysd/actionlint" = "1.7.12"
+"aqua:crate-ci/typos" = "1.53.0"
 "aqua:astral-sh/uv" = "0.14.0"
 # aqua 레지스트리 미등록 Python 패키지라 pypi 백엔드 사용: 함께 지정한 uv로 설치
 "pypi:yamllint" = "1.38.0"

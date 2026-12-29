@@ -2,7 +2,7 @@
 # lint 훅과 전체 실행 스크립트 테스트
 # 임시 소비 레포의 pre-commit 설정에서 이 레포의 HEAD 커밋을 참조: 커밋하지 않은 변경은 훅 테스트에 미반영
 # 사용법: run.sh [그룹], 그룹을 생략하면 전체 실행
-# 필요 조건: PATH의 mise, git, 네트워크(도구 다운로드)
+# 필요 조건: PATH의 mise, git, 네트워크(도구 다운로드), all 그룹은 node
 set -uo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -25,7 +25,7 @@ new_repo() {
   git -C "$dir" config core.autocrlf false
   {
     printf 'repos:\n  - repo: %s\n    rev: %s\n    hooks:\n' "$url" "$rev"
-    printf '      - id: %s\n' yamllint shellcheck actionlint check-github-workflows check-github-actions
+    printf '      - id: %s\n' yamllint shellcheck actionlint check-github-workflows check-github-actions typos
   } >"$dir/.pre-commit-config.yaml"
 }
 
@@ -44,6 +44,9 @@ expect() {
   else got=pass; fi
   if [ "$got" = "$2" ] && grep -qF -- "${4:-}" <<<"$out"; then pass "$1"; else fail "$1 (기대 $2, 결과 $got)"; fi
 }
+
+# 실행할 때 조립: 이 파일의 오타 검사 위반 방지
+typo="recie""ve"
 
 bad_yaml() { printf 'a:\n    b: 1%s\n' "${1:-}"; }
 bad_shell() { printf '#!/usr/bin/env bash\n%scd /nowhere\n' "${1:-}"; }
@@ -110,6 +113,30 @@ group_schema() {
   expect "AC-5 정상" pass check-github-actions
 }
 
+group_typos() {
+  # AC-14
+  new_repo
+  printf 'ok\nplease %s\n' "$typo" | put a.txt
+  expect "AC-14 내용의 오타" fail typos "a.txt:2:8"
+  new_repo
+  echo ok | put "$typo.txt"
+  expect "AC-14 파일 이름의 오타" fail typos "$typo.txt"
+  new_repo
+  printf '한국어와 English가 섞인 문장\n' | put a.md
+  expect "AC-14 오타 없음" pass typos
+
+  # AC-15
+  new_repo
+  echo "$typo" | put a.txt
+  printf '[default.extend-words]\n%s = "%s"\n' "$typo" "$typo" | put _typos.toml
+  # 설정 파일 안의 단어도 같은 설정으로 허용
+  expect "AC-15 단어 허용" pass typos
+  new_repo
+  echo "$typo" | put fixtures/a.txt
+  printf '[files]\nextend-exclude = ["fixtures/"]\n' | put _typos.toml
+  expect "AC-15 경로 제외" pass typos
+}
+
 group_scope() {
   # AC-6
   new_repo
@@ -122,6 +149,14 @@ group_scope() {
   new_repo
   bad_yaml | put a.txt
   expect "AC-6 yamllint 대상 아님" pass yamllint
+  new_repo
+  # 텍스트인 pre-commit 설정 파일은 추적하지 않아야 바이너리만 남음
+  mv "$dir/.pre-commit-config.yaml" "$dir/.git/config.yaml"
+  printf '\0%s\n' "$typo" | put a.bin
+  git -C "$dir" add -A
+  local rc=0
+  out="$(cd "$dir" && pre_commit run typos --config .git/config.yaml --all-files --color never 2>&1)" || rc=$?
+  if [ "$rc" -eq 0 ] && grep -q 'Skipped$' <<<"$out"; then pass "AC-6 typos 대상 아님"; else fail "AC-6 typos 대상 아님"; fi
 }
 
 group_exceptions() {
@@ -135,6 +170,12 @@ group_exceptions() {
   new_repo
   workflow $'|\n          # shellcheck disable=SC2046\n          rm $(ls)' | put .github/workflows/a.yml
   expect "AC-7 run 블록" pass actionlint
+  new_repo
+  printf '%s # spellchecker:disable-line\n%s // spellchecker:disable-line\r\n<!-- %s --> <!-- spellchecker:disable-line -->\n' \
+    "$typo" "$typo" "$typo" | put a.txt
+  expect "AC-7 typos" pass typos
+  echo "$typo" >>"$dir/a.txt"
+  expect "AC-7 typos 다른 줄" fail typos "a.txt:4:1"
 }
 
 group_versions() {
@@ -149,6 +190,7 @@ group_versions() {
   check_version actionlint aqua:rhysd/actionlint
   check_version check-github-workflows pypi:check-jsonschema
   check_version check-github-actions pypi:check-jsonschema
+  check_version typos aqua:crate-ci/typos
 }
 
 group_paths() {
@@ -178,6 +220,24 @@ all_hooks() {
 }
 has() { if grep -qF -- "$2" <<<"$out"; then pass "$1"; else fail "$1: '$2' 없음"; fi; }
 
+# matched <이름> <출력> <기대 결과>: typos-matcher.json의 여러 줄 패턴을 러너와 같은 순서로 적용한 결과 비교
+matched() {
+  local got
+  got="$(node -e '
+    const m = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).problemMatcher[0];
+    const lines = require("fs").readFileSync(0, "utf8").split("\n");
+    lines.forEach((_, i) => {
+      const found = {};
+      for (const [j, p] of m.pattern.entries()) {
+        const r = new RegExp(p.regexp).exec(lines[i + j] ?? "");
+        if (!r) return;
+        for (const k of ["file", "line", "column", "message"]) if (p[k]) found[k] = r[p[k]];
+      }
+      console.log([found.file, found.line, found.column, found.message].join("|"));
+    });' "$repo/actions/lint/typos-matcher.json" <<<"$2")"
+  if [ "$got" = "$3" ]; then pass "$1"; else fail "$1 (결과 $got)"; fi
+}
+
 group_all() {
   # AC-11, AC-12: 이미 커밋된 파일, 훅을 뺀 pre-commit 설정
   new_repo
@@ -186,10 +246,11 @@ group_all() {
   bad_shell | put a.sh
   printf 'name: a\ndescription: a\n' | put x/action.yml
   workflow 'echo ${{ nope.x }}' | put .github/workflows/a.yml
+  printf 'ok\nplease %s\n' "$typo" | put 'b c.txt'
   git -C "$dir" add -A
   git -C "$dir" -c user.name=t -c user.email=t@example.com commit -qm t
   all_hooks "AC-11 위반 시 실패" 1 true
-  for hook in yamllint shellcheck actionlint check-github-actions; do
+  for hook in yamllint shellcheck actionlint check-github-actions typos; do
     has "AC-11 $hook 실패 표시" "::error title=lint::$hook "
   done
   if grep -q '::error title=lint::check-github-workflows' <<<"$out"; then fail "AC-11 통과한 훅 미표시"; else pass "AC-11 통과한 훅 미표시"; fi
@@ -198,7 +259,19 @@ group_all() {
   has "AC-13 yamllint" '::error file=a.yml,line=2'
   has "AC-13 shellcheck" 'a.sh:2:1: warning: '
   has "AC-13 actionlint" '.github/workflows/a.yml:7:'
+  # AC-16: 터미널 환경에 따라 달라지는 위치 기호 두 가지
+  local want="b c.txt|2|8|\`$typo\` should be \`receive\`"
+  matched "AC-16 typos" "$out" "$want"
+  matched "AC-16 typos ASCII 기호" "$(sed 's/╭▸/-->/' <<<"$out")" "$want"
+  matched "AC-16 typos 유니코드 기호" "$(sed 's/-->/╭▸/' <<<"$out")" "$want"
   has "AC-13 matcher 해제" '::remove-matcher owner=actionlint::'
+
+  # AC-16: 소비 레포가 금지한 단어는 메시지 형식이 다름
+  new_repo
+  printf '[default.extend-words]\nfoobar = ""\n[files]\nextend-exclude = ["_typos.toml"]\n' | put _typos.toml
+  printf 'ok\nplease foobar\n' | put a.txt
+  all_hooks "AC-16 금지한 단어로 실패" 1 true
+  matched "AC-16 typos 금지한 단어" "$out" 'a.txt|2|8|`foobar` is disallowed'
 
   new_repo
   workflow 'echo ok' | put .github/workflows/a.yml
@@ -217,7 +290,7 @@ status=0
 "$0" versions || status=1
 pre_commit --version || status=1
 
-groups=(yamllint shellcheck actionlint schema scope exceptions paths)
+groups=(yamllint shellcheck actionlint schema typos scope exceptions paths)
 # lint 액션은 Linux 러너만 지원
 if [ "$(uname -s)" = Linux ]; then groups+=(all); else echo "skip all: Linux 전용"; fi
 pids=()
