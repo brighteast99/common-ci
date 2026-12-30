@@ -9,7 +9,7 @@ analyze: passed
 
 모든 확인은 로컬에서 하며, 확인용 PR이나 워크플로 실행은 만들지 않습니다. change 010의 구현을 마친 뒤에 시작합니다. T-1부터 T-3까지는 서로 독립적입니다.
 
-- [ ] T-1 (D-1, D-4): lint 액션이 `SKIP` 환경 변수를 무시하고 모든 훅을 실행하게 합니다.
+- [x] T-1 (D-1, D-4): lint 액션이 `SKIP` 환경 변수를 무시하고 모든 훅을 실행하게 합니다.
   - 대상 파일: `scripts/lint/all.sh`, `tests/lint/run.sh`, `actions/lint/README.md`
   - 순서:
     1. `tests/lint/run.sh`의 `all` 그룹에 AC-17 테스트를 추가하고, 수정 전 코드에서 `yamllint`와 `typos`의 실패가 표시되지 않아 테스트가 실패하는지 확인합니다.

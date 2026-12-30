@@ -6,6 +6,8 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 hooks=(yamllint shellcheck actionlint check-github-workflows check-github-actions typos)
+# pre-commit이 건너뛸 훅의 목록: 호출한 job의 값과 관계없이 모든 훅 실행
+unset SKIP
 
 config="$(mktemp)"
 trap 'rm -f "$config"' EXIT
