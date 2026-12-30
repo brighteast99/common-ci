@@ -16,6 +16,29 @@ const KEEP_FOOTER = '\n\n---\n<sub>👀 리액션을 남기면 이후 실행에�
 // GitHub 코멘트 본문 상한 (문자 수)
 const MAX_BODY = 65536;
 const TRUNCATED_NOTE = '\n\n… (본문이 길어 잘렸습니다)';
+// 코드 블록을 닫는 줄의 자리: 이보다 긴 닫는 줄은 생략
+const CLOSING_ROOM = 100;
+
+/**
+ * 본문 끝에서 열려 있는 코드 블록을 닫는 줄. 열린 블록이 없으면 빈 문자열
+ * - 여는 기호와 같은 열에서 닫음: 목록 안의 블록을 줄 맨 앞에서 닫으면 새 블록이 열림
+ * - 목록의 범위는 추적하지 않음: 목록 안에서 닫지 않은 블록 뒤에 다른 글이 이어지는 본문은 처리 대상에서 제외
+ */
+function closingFence(text) {
+  let open = null;
+  for (const line of text.split(/\r\n?|\n/)) {
+    const m = /^((?: |[-*+] |\d{1,9}[.)] )*)(`{3,}|~{3,})(.*)$/.exec(line);
+    if (!m) continue;
+    const [, lead, fence, rest] = m;
+    if (!open) {
+      // 뒤에 백틱이 더 있는 백틱 기호는 한 줄 코드
+      if (fence[0] === '~' || !rest.includes('`')) open = { fence, column: lead.length };
+    } else if (fence.startsWith(open.fence) && !(lead + rest).trim() && lead.length <= open.column + 3) {
+      open = null;
+    }
+  }
+  return open ? `\n${' '.repeat(open.column)}${open.fence}` : '';
+}
 
 /**
  * 상한을 넘는 본문 자르기: 열린 코드 블록은 닫은 뒤 잘림 표시 추가
@@ -25,15 +48,14 @@ const TRUNCATED_NOTE = '\n\n… (본문이 길어 잘렸습니다)';
 function truncate(text, limit, core) {
   if (text.length <= limit) return text;
   const points = Array.from(text);
-  // 닫는 코드 펜스와 잘림 표시가 들어갈 자리 확보
-  const room = limit - TRUNCATED_NOTE.length - '\n```'.length;
+  const room = limit - TRUNCATED_NOTE.length - CLOSING_ROOM;
   let kept = '';
   for (const p of points) {
     if (kept.length + p.length > room) break;
     kept += p;
   }
-  const fences = kept.split('\n').filter(line => line.startsWith('```')).length;
-  if (fences % 2 === 1) kept += '\n```';
+  const closing = closingFence(kept);
+  if (closing.length <= CLOSING_ROOM) kept += closing;
   core.warning(`본문이 ${text.length}자로 상한을 넘어 ${kept.length}자로 잘랐습니다.`);
   return kept + TRUNCATED_NOTE;
 }

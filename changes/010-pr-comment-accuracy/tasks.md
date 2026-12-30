@@ -9,7 +9,7 @@ analyze: passed
 
 테스트는 Node.js 24로 `tests/pr-comment/run.sh`와 `tests/check-needs/run.sh`를 실행합니다. 모든 확인은 로컬에서 하며, 확인용 PR이나 워크플로 실행은 만들지 않습니다. change 011보다 먼저 구현합니다.
 
-- [ ] T-1 (D-3): 잘린 본문에서 열린 코드 블록을 여는 기호와 같은 열, 같은 기호로 닫습니다.
+- [x] T-1 (D-3): 잘린 본문에서 열린 코드 블록을 여는 기호와 같은 열, 같은 기호로 닫습니다.
   - 대상 파일: `actions/pr-comment/comment.js`, `tests/pr-comment/comment.test.js`
   - 순서:
     1. AC-10 테스트의 구분 기호 짝수 검사를 닫는 줄의 비교로 바꾸고, plan에 적은 본문 형식을 추가합니다. 수정 전 코드에서 새 형식의 테스트가 실패하는지 확인합니다.
