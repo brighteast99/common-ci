@@ -34,7 +34,7 @@ analyze: passed
   - 완료 조건: `pr-comment`의 매뉴얼에 호출하는 쪽에서 확인하는 두 가지 기준과, head 커밋을 확인하는 예시가 있습니다. `check-needs`의 매뉴얼에 이전 커밋의 실행과 조회 실패에서의 동작이 있습니다. change 011이 고치는 조립 조건 목록은 바꾸지 않습니다.
   - 검증 방법: 매뉴얼의 설명을 T-1, T-2의 구현과 대조합니다. 고친 예시를 레포 밖의 임시 디렉터리에 워크플로로 저장하고, 이 레포의 lint와 보안 검사 스크립트로 검사합니다. 임시 파일을 만드는 작업은 별도의 승인을 받은 뒤에 진행합니다.
   - 선행 작업: T-1, T-2
-- [ ] T-4 (D-1, D-2, D-3, D-4): 전체 변경을 검증하고 셀프리뷰합니다.
+- [x] T-4 (D-1, D-2, D-3, D-4): 전체 변경을 검증하고 셀프리뷰합니다.
   - 대상 파일: 발견한 결함이 있는 파일, `changes/010-pr-comment-accuracy/tasks.md`
   - 순서:
     1. `tests/pr-comment/run.sh`, `tests/check-needs/run.sh`, `tests/repo-ci/detect-changes.test.sh`와 이 레포의 lint, 보안 검사 스크립트를 실행합니다.
@@ -62,4 +62,31 @@ push와 PR 생성은 이 목록에 포함하지 않습니다. 모든 작업을 �
 
 ## 검수 결과
 
-모든 작업이 끝난 뒤에 기록합니다.
+모두 로컬에서 Node.js 24로 확인했습니다. 단위 테스트는 pr-comment 35건, check-needs 18건, 변경 판정 36건이 통과했습니다. 이 레포의 lint는 위반 없이 통과했습니다. 보안 검사의 발견 항목은 이 변경과 관계없는 `actions/setup-mise/action.yml`의 poutine 항목 1건뿐입니다.
+
+| AC | 결과 | 근거 |
+| --- | --- | --- |
+| pr-comment AC-1~AC-9, AC-11~AC-14 | 통과 | 기존 단위 테스트 통과 |
+| pr-comment AC-10 | 통과 | 단위 테스트 21개 통과. 코드 블록 형식 20가지의 결과를 GitHub의 Markdown 렌더링 API로 변환하여, 처리 대상인 19가지에서 잘렸다는 표시와 👀 안내가 코드 블록 밖에 있는 것을 확인. 나머지 하나는 처리하지 않는 본문(닫는 줄이 100자를 넘는 블록)이며 길이 상한만 확인 |
+| job-result-aggregation AC-8~AC-14 | 통과 | 기존 단위 테스트와 `action.yml`의 step 순서, 실행 조건 테스트 통과. 권한이 없을 때 표시되는 warning(AC-13)은 실제 러너에서 다시 확인하지 않음 |
+| job-result-aggregation AC-15 | 통과 | 단위 테스트 2개 통과: 두 방향의 코멘트 상태와 warning, 판정 결과 |
+| job-result-aggregation AC-16 | 통과 | 단위 테스트 통과: 코멘트 갱신과 삭제 |
+| job-result-aggregation AC-17 | 통과 | 단위 테스트 통과: 안내가 있는 경우와 없는 경우의 조회 실패 |
+
+수정 코드를 되돌린 복제본에서 관련 테스트가 실패하는 것을 확인했습니다.
+
+| 되돌린 내용 | 실패한 테스트 |
+| --- | --- |
+| `comment.js`를 수정 전으로 되돌림 | pr-comment AC-10의 13건 |
+| `comment.js`에서 닫는 줄을 붙이지 않음 | pr-comment AC-10의 16건 |
+| `check-needs/action.yml`을 수정 전으로 되돌림 | step 연결, AC-15, AC-16, AC-17의 5건 |
+| `head.js`에서 커밋 비교를 없앰 | AC-15의 2건 |
+| `head.js`에서 오류 처리를 없앰 | AC-17의 1건 |
+
+매뉴얼의 예시는 임시 저장소에서 lint를 통과했습니다. 보안 검사에서는 원래 있던 체크아웃 step에 `persist-credentials: false`가 없다는 참고 수준의 항목 1건이 나왔고, 이 변경의 범위가 아니므로 고치지 않았습니다.
+
+다음은 실제 러너에서 확인하지 않은 항목입니다.
+
+- `head` step의 출력에 따라 `comment` step이 실행되거나 건너뛰어지는 동작
+- 이전 커밋의 실행을 재실행했을 때 이벤트에 담긴 head 커밋이 처음 실행될 때의 값인지 여부
+- 조회가 실패했을 때의 warning 표시

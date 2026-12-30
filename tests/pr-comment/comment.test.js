@@ -244,7 +244,7 @@ test('AC-10: 상한을 넘는 본문은 자르고 열린 코드 블록을 닫음
   const fenced = await call({ over: { body: '```\n' + 'x\n'.repeat(40000), deletePrevious: 'true' } });
   const f = fenced.comments[0].body;
   assert.ok(f.length <= LIMIT, `길이 ${f.length}`);
-  assert.match(f, /👀 리액션을 남기면/);
+  assert.match(f, /\n```\n\n… \(본문이 길어 잘렸습니다\)\n\n---\n<sub>👀 리액션을 남기면/);
 
   // 서로게이트 쌍(이모지)이 중간에서 끊기지 않음
   const emoji = await call({ over: { body: '😀'.repeat(40000) } });
@@ -255,7 +255,7 @@ test('AC-10: 상한을 넘는 본문은 자르고 열린 코드 블록을 닫음
 });
 
 // 기대값: 잘림 표시 바로 앞에 붙는 닫는 줄, null이면 닫는 줄 없음
-// 자리보다 긴 블록을 뺀 형식은 GitHub의 Markdown 렌더링에서 표시가 코드 블록 밖에 오는 결과 기준
+// 기대값의 기준: GitHub의 Markdown 렌더링에서 잘림 표시가 코드 블록 밖에 위치. 닫는 줄이 100자를 넘어 생략되는 마지막 형식은 예외
 const FENCES = [
   ['언어를 지정한 블록', '```js\n', 'x\n', '```'],
   ['백틱 네 개', '````\n', 'x\n', '````'],
