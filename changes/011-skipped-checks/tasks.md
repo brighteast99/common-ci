@@ -25,7 +25,7 @@ analyze: passed
   - 완료 조건: 두 파일을 각각 바꾼 목록에서 `repo-ci`가 실행 대상이 되고, 다른 파일의 판정은 바뀌지 않습니다.
   - 검증 방법: `tests/repo-ci/detect-changes.test.sh`를 실행합니다(repo-ci AC-1, AC-2, AC-3).
   - 선행 작업: 없음
-- [ ] T-3 (D-3, D-4): `check-needs`의 매뉴얼에 변경 판정 job의 조립 조건을 추가합니다.
+- [x] T-3 (D-3, D-4): `check-needs`의 매뉴얼에 변경 판정 job의 조립 조건을 추가합니다.
   - 대상 파일: `actions/check-needs/README.md`, `tests/check-needs/check.test.js`
   - 순서:
     1. 안내할 조립 방법의 집계 결과를 확인하는 테스트를 추가합니다. 액션의 코드는 바꾸지 않으므로 이 테스트는 처음부터 통과합니다.
