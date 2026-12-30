@@ -1,7 +1,7 @@
 ---
 id: "010"
 change: ./change.md
-status: approved
+status: done
 ---
 
 # 010 PR 코멘트의 결과 정확성 구현 계획

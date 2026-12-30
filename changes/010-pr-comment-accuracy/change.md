@@ -1,6 +1,6 @@
 ---
 id: "010"
-status: approved
+status: done
 specs: [pr-comment, job-result-aggregation]
 clarify: approved
 ---
