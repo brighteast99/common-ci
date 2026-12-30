@@ -1,7 +1,7 @@
 ---
 id: "011"
 change: ./change.md
-status: approved
+status: done
 ---
 
 # 011 실행되지 않은 검사가 통과로 처리되는 문제 구현 계획

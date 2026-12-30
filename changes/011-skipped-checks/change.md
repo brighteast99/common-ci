@@ -1,6 +1,6 @@
 ---
 id: "011"
-status: approved
+status: done
 specs: [lint, repo-ci]
 clarify: approved
 ---
