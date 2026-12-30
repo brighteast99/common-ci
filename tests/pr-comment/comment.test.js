@@ -244,9 +244,7 @@ test('AC-10: 상한을 넘는 본문은 자르고 열린 코드 블록을 닫음
   const fenced = await call({ over: { body: '```\n' + 'x\n'.repeat(40000), deletePrevious: 'true' } });
   const f = fenced.comments[0].body;
   assert.ok(f.length <= LIMIT, `길이 ${f.length}`);
-  const fences = f.split('\n').filter(line => line.startsWith('```')).length;
-  assert.equal(fences % 2, 0);
-  assert.match(f, /👀 리액션을 남기면/);
+  assert.match(f, /\n```\n\n… \(본문이 길어 잘렸습니다\)\n\n---\n<sub>👀 리액션을 남기면/);
 
   // 서로게이트 쌍(이모지)이 중간에서 끊기지 않음
   const emoji = await call({ over: { body: '😀'.repeat(40000) } });
@@ -255,6 +253,44 @@ test('AC-10: 상한을 넘는 본문은 자르고 열린 코드 블록을 닫음
   const short = await call({ over: { body: 'ok' } });
   assert.equal(short.log.warnings.length, 0);
 });
+
+// 기대값: 잘림 표시 바로 앞에 붙는 닫는 줄, null이면 닫는 줄 없음
+// 기대값의 기준: GitHub의 Markdown 렌더링에서 잘림 표시가 코드 블록 밖에 위치. 닫는 줄이 100자를 넘어 생략되는 마지막 형식은 예외
+const FENCES = [
+  ['언어를 지정한 블록', '```js\n', 'x\n', '```'],
+  ['백틱 네 개', '````\n', 'x\n', '````'],
+  ['물결표', '~~~\n', 'x\n', '~~~'],
+  ['두 칸 들여쓴 기호', '  ```\n', 'x\n', '  ```'],
+  ['세 칸 들여쓴 물결표', '   ~~~~\n', 'x\n', '   ~~~~'],
+  ['목록 안', '- a\n  ```\n', '  x\n', '  ```'],
+  ['목록 기호와 같은 줄', '- ```\n', '  x\n', '  ```'],
+  ['번호 목록 안', '1. a\n\n   ```\n', '   x\n', '   ```'],
+  ['중첩 목록 안', '- a\n  - b\n    ```\n', '    x\n', '    ```'],
+  ['CRLF', '````\r\n', 'x\r\n', '````'],
+  ['백틱 네 개 안의 백틱 세 개', '````\n```\n', 'x\n', '````'],
+  ['백틱 안의 물결표', '```\n~~~\n', 'x\n', '```'],
+  ['블록 안에서 네 칸 들여쓴 기호', '```\n    ```\n', 'x\n', '```'],
+  ['블록 안에서 목록 기호 뒤의 기호', '```\n- ```\n', 'x\n', '```'],
+  ['닫힌 뒤 다시 연 블록', '```\na\n```\n\n~~~\n', 'x\n', '~~~'],
+  ['닫힌 블록 뒤의 글', '```\na\n`````\n', 'x\n', null],
+  ['목록 안에서 닫힌 블록', '- ```\n  a\n  ```\n\n', 'x\n', null],
+  ['한 줄 코드', '```a``` b\n', 'x\n', null],
+  ['인용 안', '> ```\n', '> x\n', null],
+  ['닫는 줄이 확보한 자리보다 긴 블록', `${'`'.repeat(120)}\n`, 'x\n', null],
+];
+
+for (const [name, head, line, closing] of FENCES) {
+  test(`AC-10: 코드 블록 닫기, ${name}`, async () => {
+    const { comments } = await call({ over: { body: head + line.repeat(40000) } });
+    const { body } = comments[0];
+    assert.ok(body.length <= 65536, `길이 ${body.length}`);
+    const [kept, note] = body.split('\n\n… ');
+    assert.match(note, /^\(본문이 길어 잘렸습니다\)$/);
+    const last = kept.split('\n').pop();
+    if (closing === null) assert.doesNotMatch(last, /`|~/);
+    else assert.equal(last, closing);
+  });
+}
 
 test('AC-13: action.yml은 입력을 env로만 전달', () => {
   const yml = fs.readFileSync(path.join(__dirname, '../../actions/pr-comment/action.yml'), 'utf8');

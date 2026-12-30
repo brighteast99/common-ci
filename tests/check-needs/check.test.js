@@ -1,4 +1,4 @@
-// check-needs 단위 테스트: 가짜 core로 check.js 검증
+// check-needs 단위 테스트: 가짜 github·core로 check.js와 head.js 검증
 // 실행: tests/check-needs/run.sh
 'use strict';
 
@@ -8,6 +8,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const run = require('../../actions/check-needs/check.js');
+const comment = require('../../actions/pr-comment/comment.js');
+
+const ACTION_DIR = path.join(__dirname, '../../actions/check-needs');
+const ACTION_YML = fs.readFileSync(path.join(ACTION_DIR, 'action.yml'), 'utf8');
 
 const TOKEN = 'tok';
 const REF = 'o/r/.github/workflows/ci.yml@refs/pull/1/merge';
@@ -137,8 +141,7 @@ test('AC-9: HTML과 표 구분자가 들어간 값은 이스케이프', async ()
 });
 
 test('AC-9: action.yml은 입력을 env로만 전달', () => {
-  const yml = fs.readFileSync(path.join(__dirname, '../../actions/check-needs/action.yml'), 'utf8');
-  const uses = yml.split('\n').filter(line => line.includes('inputs.'));
+  const uses = ACTION_YML.split('\n').filter(line => line.includes('inputs.'));
   assert.ok(uses.length > 0);
   for (const line of uses) {
     assert.match(line, /^\s+CHECK_NEEDS_[A-Z_]+: \$\{\{ inputs\.[a-z-]+ \}\}$/, line);
@@ -166,4 +169,127 @@ test('AC-14: 워크플로 경로와 job ID로 key 구분', async () => {
   assert.match(key('o/r/.github/workflows/my wf.yml@refs/heads/a', 'j'), /^[A-Za-z0-9._/-]+$/);
   const r = await call(needs({ a: 'success' }), {}, { job: 'gate' });
   assert.equal(r.outputs['comment-key'], 'check-needs/.github/workflows/ci.yml/gate');
+});
+
+// action.yml의 step: [id, 본문] 목록
+const STEPS = ACTION_YML.split(/^ {4}- id: /m).slice(1).map(text => [text.split('\n')[0], text]);
+const step = id => STEPS.find(([name]) => name === id)?.[1] ?? '';
+
+// 가짜 PR: 현재 head 커밋과 코멘트 저장소. head에 오류를 넣으면 조회 실패
+function fakePr(head) {
+  const pr = { head, comments: [] };
+  const lookup = async ({ owner, repo, pull_number }) => {
+    assert.deepEqual([owner, repo, pull_number], ['o', 'r', 1]);
+    if (pr.head instanceof Error) throw pr.head;
+    return { data: { head: { sha: pr.head } } };
+  };
+  let nextId = 1;
+  const issues = {
+    listComments: () => {},
+    createComment: async ({ body }) => {
+      const data = { id: nextId++, body, user: { login: 'github-actions[bot]' } };
+      pr.comments.push(data);
+      return { data };
+    },
+    updateComment: async ({ comment_id, body }) => {
+      const data = pr.comments.find(c => c.id === comment_id);
+      data.body = body;
+      return { data };
+    },
+    deleteComment: async ({ comment_id }) => {
+      pr.comments = pr.comments.filter(c => c.id !== comment_id);
+    },
+  };
+  pr.github = { paginate: async () => [...pr.comments], rest: { pulls: { get: lookup }, issues } };
+  return pr;
+}
+
+// 액션 전체 실행: evaluate → head(action.yml의 스크립트) → current가 true일 때만 comment
+async function runAction(pr, sha, jobs, allowedSkips = '') {
+  const evaluated = await call(jobs, { allowedSkips });
+  const context = { eventName: 'pull_request', repo: { owner: 'o', repo: 'r' }, payload: { pull_request: { number: 1, head: { sha } } } };
+  const body = evaluated.outputs['comment-body'];
+
+  const env = { ACTION_PATH: ACTION_DIR, CHECK_NEEDS_HAS_COMMENT: String(body !== '') };
+  // 빈 줄 뒤는 다음 step의 주석
+  const script = step('head').split('script: |\n')[1].split('\n\n')[0];
+  const { core, log } = fakeCore();
+  const AsyncFunction = (async () => {}).constructor;
+  await new AsyncFunction('github', 'context', 'core', 'require', 'process', script)(pr.github, context, core, require, { env });
+
+  if (log.outputs.current === 'true') {
+    await comment({
+      github: pr.github,
+      context,
+      core,
+      inputs: {
+        key: evaluated.outputs['comment-key'], body, bodyFile: '', clear: String(body === ''), upsert: 'same-commit', deletePrevious: 'true',
+      },
+    });
+  }
+  return { verdict: evaluated.outputs.verdict, current: log.outputs.current, warnings: log.warnings };
+}
+
+const PASSED = needs({ a: 'success' });
+
+test('AC-15: 이전 커밋의 실행은 새 커밋이 지운 코멘트를 다시 남기지 않고 warning만 남김', async () => {
+  const pr = fakePr('old');
+  await runAction(pr, 'old', PASSED, 'ghost');
+  assert.equal(pr.comments.length, 1);
+  pr.head = 'new';
+  await runAction(pr, 'new', PASSED);
+  assert.equal(pr.comments.length, 0);
+
+  const r = await runAction(pr, 'old', PASSED, 'ghost');
+  assert.equal(pr.comments.length, 0);
+  assert.equal(r.verdict, 'pass');
+  assert.equal(r.warnings.length, 1);
+  assert.match(r.warnings[0], /이전 커밋의 실행/);
+  assert.match(r.warnings[0], /old.*new/);
+  assert.equal((await runAction(pr, 'old', needs({ a: 'failure' }), 'ghost')).verdict, 'fail');
+});
+
+test('AC-15: 이전 커밋의 실행은 새 커밋의 코멘트를 지우지 않고 warning도 남기지 않음', async () => {
+  const pr = fakePr('new');
+  await runAction(pr, 'new', PASSED, 'ghost');
+  const before = structuredClone(pr.comments);
+  const r = await runAction(pr, 'old', PASSED);
+  assert.equal(before.length, 1);
+  assert.deepEqual(pr.comments, before);
+  assert.equal(r.verdict, 'pass');
+  assert.deepEqual(r.warnings, []);
+});
+
+test('AC-16: 같은 커밋의 재실행은 코멘트를 갱신하고, 안내가 없으면 삭제', async () => {
+  const pr = fakePr('new');
+  await runAction(pr, 'new', PASSED, 'ghost');
+  await runAction(pr, 'new', '');
+  assert.equal(pr.comments.length, 1);
+  assert.match(pr.comments[0].body, /결과 맵 입력 오류/);
+  assert.doesNotMatch(pr.comments[0].body, /ghost/);
+  const r = await runAction(pr, 'new', PASSED);
+  assert.equal(pr.comments.length, 0);
+  assert.deepEqual(r.warnings, []);
+});
+
+test('AC-17: head 커밋 조회 실패는 코멘트를 바꾸지 않고 원인을 warning으로 남김', async () => {
+  const pr = fakePr('new');
+  await runAction(pr, 'new', PASSED, 'ghost');
+  const before = structuredClone(pr.comments);
+  pr.head = new Error('Resource not accessible by integration');
+  for (const allowedSkips of ['', 'other']) {
+    const r = await runAction(pr, 'new', PASSED, allowedSkips);
+    assert.equal(r.verdict, 'pass');
+    assert.equal(r.current, 'false');
+    assert.equal(r.warnings.length, 1);
+    assert.match(r.warnings[0], /안내 코멘트.*Resource not accessible by integration/);
+    assert.deepEqual(pr.comments, before);
+  }
+});
+
+test('AC-13, AC-15, AC-17: action.yml의 step 순서와 실행 조건', () => {
+  assert.deepEqual(STEPS.map(([id]) => id), ['evaluate', 'head', 'comment', 'conclude']);
+  assert.match(step('head'), /^ {6}if: github\.event_name == 'pull_request'$/m);
+  assert.match(step('head'), /^ {8}CHECK_NEEDS_HAS_COMMENT: \$\{\{ steps\.evaluate\.outputs\.comment-body != '' \}\}$/m);
+  assert.match(step('comment'), /^ {6}if: steps\.head\.outputs\.current == 'true'$/m);
 });

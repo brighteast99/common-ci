@@ -93,7 +93,7 @@ jobs:
 
 ## 필요한 권한과 조건
 
-- PR 코멘트로 안내하려면 집계 job에 `permissions: pull-requests: write`가 필요합니다. 권한이 없거나 fork에서 연 PR처럼 기본 토큰에 쓰기 권한이 없으면, 코멘트 대신 warning을 남기고 판정 결과는 그대로 유지합니다. 이때 pr-comment가 남기는 error annotation(`Resource not accessible by integration`)도 함께 표시되지만, 집계 job은 실패하지 않습니다.
+- PR 코멘트로 안내하려면 집계 job에 `permissions: pull-requests: write`가 필요합니다. 권한이 없거나 fork에서 연 PR처럼 기본 토큰에 쓰기 권한이 없으면, 코멘트 대신 warning을 남기고 판정 결과는 그대로 유지합니다. 이때 pr-comment가 남기는 error annotation(`Resource not accessible by integration`)도 함께 표시되지만, 집계 job은 실패하지 않습니다. 비공개 저장소에서 `pull-requests`와 `contents` 권한이 모두 없으면, 코멘트를 남기기 전에 PR의 head 커밋을 조회하는 단계에서 warning이 남습니다.
 - 액션 자체는 체크아웃이 필요하지 않습니다.
 
 ## 판정 규칙
@@ -121,6 +121,8 @@ jobs:
 
 - 코멘트는 호출한 워크플로 파일과 집계 job의 ID로 구분합니다. 새로 실행하면 같은 집계 job이 남긴 이전 코멘트를 정리하여 최신 코멘트 하나만 남기고, 오류가 없어지면 코멘트를 지웁니다. 같은 reusable workflow를 한 워크플로에서 두 번 호출하면 두 집계 job의 구분 기준이 같아지므로, 서로의 안내 코멘트를 정리합니다.
 - 👀 리액션이 달린 코멘트는 정리하거나 지우지 않습니다.
+- 이전 커밋의 실행을 재실행하거나 그 실행이 새 커밋을 push한 뒤에 끝나면, 코멘트를 남기거나 지우지 않습니다. 남길 안내가 있었으면 생략한 이유를 warning으로 알립니다.
+- 현재 PR의 head 커밋을 조회하지 못하면 코멘트를 남기거나 지우지 않고, 원인을 warning으로 알립니다.
 
 ## 실패 조건
 
