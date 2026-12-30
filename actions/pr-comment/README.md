@@ -12,7 +12,7 @@ PR에 주어진 본문을 코멘트로 남깁니다.
 
 ### 검사 결과에 따라 코멘트를 남기거나 지우기
 
-검사에서 문제를 찾으면 결과 코멘트를 하나만 유지하고, 문제가 없으면 결과 코멘트를 모두 지웁니다. 같은 커밋에서 다시 실행하면 기존 코멘트를 고치고, 새 커밋에서 실행하면 새 코멘트를 남긴 뒤 이전 코멘트를 지웁니다.
+검사에서 문제를 찾으면 결과 코멘트를 하나만 유지하고, 문제가 없으면 결과 코멘트를 모두 지웁니다. 같은 커밋에서 다시 실행하면 기존 코멘트를 고치고, 새 커밋에서 실행하면 새 코멘트를 남긴 뒤 이전 코멘트를 지웁니다. 이전 커밋의 실행은 코멘트를 바꾸지 않습니다.
 
 ```yaml
 jobs:
@@ -34,8 +34,18 @@ jobs:
             echo "found=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # 현재 PR의 head 커밋 조회
+      - id: head
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
       - uses: brighteast99/common-ci/actions/pr-comment@v1
-        if: ${{ !cancelled() && steps.check.outcome == 'success' }}
+        if: steps.head.outputs.sha == github.event.pull_request.head.sha
         with:
           key: my-check
           body-file: ${{ steps.check.outputs.found == 'true' && 'report.md' || '' }}
@@ -45,7 +55,8 @@ jobs:
 ```
 
 - 본문과 `clear: true`는 함께 지정할 수 없으므로, 결과에 따라 `body-file`과 `clear`를 함께 바꿉니다.
-- `if`에서 검사 step의 `outcome`을 확인하여, 앞 step이 실패해 검사가 실행되지 않았거나 검사 step이 실패하면 코멘트 step을 건너뜁니다. 이 조건이 없으면 결과를 만들지 못한 실행이 "문제 없음"으로 처리되어 이전 결과 코멘트가 지워질 수 있습니다.
+- `if`에서 실행을 일으킨 커밋이 현재 PR의 head 커밋인지 확인하여, 이전 커밋의 실행이면 코멘트 step을 건너뜁니다. 자세한 기준은 [최신 결과인지 확인하기](#최신-결과인지-확인하기)에 있습니다.
+- 앞 step이 하나라도 실패하면 코멘트 step을 건너뜁니다. `if`에 `always()`나 `!cancelled()`를 넣으면, 결과를 만들지 못한 실행이 "문제 없음"으로 처리되어 이전 결과 코멘트가 지워질 수 있습니다.
 
 ### 항상 새 코멘트 남기기
 
@@ -55,6 +66,13 @@ jobs:
     key: deploy-preview
     body: "미리보기 주소: https://example.com/pr-${{ github.event.pull_request.number }}"
 ```
+
+## 최신 결과인지 확인하기
+
+이전 커밋의 실행을 재실행하거나 그 실행이 새 커밋의 실행보다 늦게 끝나면, 이전 결과가 최신 결과 코멘트를 바꿀 수 있습니다. 이 액션은 본문이 무엇을 검사한 결과인지 알 수 없으므로, 호출하는 워크플로에서 검사 대상에 맞게 확인합니다.
+
+- **커밋의 내용을 검사하는 경우:** 실행을 일으킨 커밋(`github.event.pull_request.head.sha`)이 현재 PR의 head 커밋과 같을 때만 호출합니다. [위의 예시](#검사-결과에-따라-코멘트를-남기거나-지우기)가 이 방법을 사용합니다.
+- **PR의 제목이나 본문을 검사하는 경우:** 이벤트에 담긴 값 대신 현재 값을 API로 조회하여 검사합니다.
 
 ## 입력
 
