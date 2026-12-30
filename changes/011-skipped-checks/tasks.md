@@ -1,0 +1,55 @@
+---
+id: "011"
+plan: ./plan.md
+status: approved
+analyze: pending
+---
+
+# 011 실행되지 않은 검사가 통과로 처리되는 문제 작업 목록
+
+모든 확인은 로컬에서 하며, 확인용 PR이나 워크플로 실행은 만들지 않습니다. change 010의 구현을 마친 뒤에 시작합니다. T-1부터 T-3까지는 서로 독립적입니다.
+
+- [ ] T-1 (D-1, D-4): lint 액션이 `SKIP` 환경 변수를 무시하고 모든 훅을 실행하게 합니다.
+  - 대상 파일: `scripts/lint/all.sh`, `tests/lint/run.sh`, `actions/lint/README.md`
+  - 순서:
+    1. `tests/lint/run.sh`의 `all` 그룹에 AC-17 테스트를 추가하고, 수정 전 코드에서 `yamllint`와 `typos`의 실패가 표시되지 않아 테스트가 실패하는지 확인합니다.
+    2. `all.sh`에서 `SKIP`을 해제하고 매뉴얼에 이 동작을 추가합니다.
+  - 완료 조건: `SKIP=yamllint,typos`를 지정해도 종료 코드와 실패로 표시된 훅의 목록이 지정하지 않았을 때와 같습니다.
+  - 검증 방법: `tests/lint/run.sh`를 실행합니다(lint AC-11, AC-12, AC-13, AC-16, AC-17).
+  - 선행 작업: 없음
+- [ ] T-2 (D-2, D-4): CI 설정 테스트가 사용하는 스크립트를 변경 판정에 추가합니다.
+  - 대상 파일: `tests/repo-ci/detect-changes.sh`, `tests/repo-ci/detect-changes.test.sh`
+  - 순서:
+    1. `scripts/run.sh`의 기대값을 고치고 `scripts/lint/actionlint.sh`의 기대값을 추가한 뒤, 수정 전 코드에서 두 항목이 실패하는지 확인합니다.
+    2. `repo-ci`의 경로 패턴에 두 파일을 추가합니다.
+  - 완료 조건: 두 파일을 각각 바꾼 목록에서 `repo-ci`가 실행 대상이 되고, 다른 파일의 판정은 바뀌지 않습니다.
+  - 검증 방법: `tests/repo-ci/detect-changes.test.sh`를 실행합니다(repo-ci AC-1, AC-2, AC-3).
+  - 선행 작업: 없음
+- [ ] T-3 (D-3, D-4): `check-needs`의 매뉴얼에 변경 판정 job의 조립 조건을 추가합니다.
+  - 대상 파일: `actions/check-needs/README.md`, `tests/check-needs/check.test.js`
+  - 순서:
+    1. 안내할 조립 방법의 집계 결과를 확인하는 테스트를 추가합니다. 액션의 코드는 바꾸지 않으므로 이 테스트는 처음부터 통과합니다.
+    2. 조립 조건 목록에 안내를 추가합니다.
+  - 완료 조건: 변경 판정 job을 `needs`에 넣는 조건, `allowed-skips`에 검사 job만 지정하는 조건, 판정 job을 빠뜨렸을 때의 결과가 모두 매뉴얼에 있습니다. 판정 job이 실패하고 검사 job이 건너뛰어진 입력의 판정은 `fail`입니다.
+  - 검증 방법: `tests/check-needs/run.sh`를 실행하고 매뉴얼을 읽어 확인합니다(repo-ci AC-15). 추가한 조건이 매뉴얼의 게이트 예시와 모순되지 않는지 확인합니다(repo-ci AC-13).
+  - 선행 작업: 없음
+- [ ] T-4 (D-1, D-2, D-3, D-4): 전체 변경을 검증하고 셀프리뷰합니다.
+  - 대상 파일: 발견한 결함이 있는 파일, `changes/011-skipped-checks/tasks.md`
+  - 순서:
+    1. change 010이 main에 반영되어 있으면 이 브랜치를 최신 `origin/main`으로 rebase합니다. `check-needs`의 매뉴얼이나 테스트에서 충돌이 생기면 두 change의 내용을 모두 유지합니다. 010이 아직 반영되지 않았으면 그대로 진행하고, 반영된 뒤에 rebase하여 2번을 다시 실행합니다.
+    2. `tests/lint/run.sh`, `tests/repo-ci/detect-changes.test.sh`, `tests/repo-ci/run.sh`, `tests/check-needs/run.sh`와 이 레포의 lint 검사를 실행합니다.
+    3. 커밋한 브랜치를 임시 디렉터리에 복제하고 `all.sh`와 `detect-changes.sh`를 하나씩 수정 전의 내용으로 되돌려, lint AC-17과 repo-ci AC-2의 테스트가 각각 실패하는지 확인합니다. T-3의 매뉴얼에는 되돌릴 코드가 없으므로 이 확인에서 제외합니다.
+    4. senior-engineer-mindset과 이 변경에 해당하는 하위 스킬(fresh-context-review, surgical-change, simplicity-budget, premortem, verify-before-claiming)의 본문을 읽고 `git diff origin/main...HEAD` 전체를 검토합니다. 결함을 고치면 2번부터 다시 확인합니다.
+  - 완료 조건: 모든 테스트와 검사가 통과하고, 되돌린 코드마다 관련 테스트가 실패하며, 셀프리뷰에서 찾은 결함이 남아 있지 않습니다.
+  - 검증 방법: 위 순서의 실행 결과를 읽고 확인합니다. AC별 결과와 실제 러너에서 확인하지 못한 항목을 검수 결과에 기록합니다.
+  - 선행 작업: T-1, T-2, T-3
+
+push와 PR 생성은 이 목록에 포함하지 않습니다. 모든 작업을 마친 뒤 사용자에게 각각 명시적으로 승인받아 진행합니다.
+
+## analyze 결과
+
+tasks가 승인된 뒤에 기록합니다.
+
+## 검수 결과
+
+모든 작업이 끝난 뒤에 기록합니다.
