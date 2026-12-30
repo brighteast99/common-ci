@@ -33,7 +33,7 @@ analyze: passed
   - 완료 조건: 변경 판정 job을 `needs`에 넣는 조건, `allowed-skips`에 검사 job만 지정하는 조건, 판정 job을 빠뜨렸을 때의 결과가 모두 매뉴얼에 있습니다. 판정 job이 실패하고 검사 job이 건너뛰어진 입력의 판정은 `fail`입니다.
   - 검증 방법: `tests/check-needs/run.sh`를 실행하고 매뉴얼을 읽어 확인합니다(repo-ci AC-15). 추가한 조건이 매뉴얼의 게이트 예시와 모순되지 않는지 확인합니다(repo-ci AC-13).
   - 선행 작업: 없음
-- [ ] T-4 (D-1, D-2, D-3, D-4): 전체 변경을 검증하고 셀프리뷰합니다.
+- [x] T-4 (D-1, D-2, D-3, D-4): 전체 변경을 검증하고 셀프리뷰합니다.
   - 대상 파일: 발견한 결함이 있는 파일, `changes/011-skipped-checks/tasks.md`
   - 순서:
     1. change 010이 main에 반영되어 있으면 이 브랜치를 최신 `origin/main`으로 rebase합니다. `check-needs`의 매뉴얼이나 테스트에서 충돌이 생기면 두 change의 내용을 모두 유지합니다. 010이 아직 반영되지 않았으면 그대로 진행하고, 반영된 뒤에 rebase하여 2번을 다시 실행합니다.
@@ -59,4 +59,23 @@ push와 PR 생성은 이 목록에 포함하지 않습니다. 모든 작업을 �
 
 ## 검수 결과
 
-모든 작업이 끝난 뒤에 기록합니다.
+모두 로컬의 Linux에서 확인했습니다. lint 59건, check-needs 14건, 변경 판정 37건, CI 설정 테스트 6건이 통과했고, 이 레포의 lint도 위반 없이 통과했습니다.
+
+| AC | 결과 | 근거 |
+| --- | --- | --- |
+| lint AC-11~AC-13, AC-16 | 통과 | `tests/lint/run.sh`의 기존 테스트 통과. GitHub 호스트 러너에서의 실행과 annotation 표시(AC-12, AC-13)는 다시 확인하지 않음 |
+| lint AC-17 | 통과 | `SKIP=yamllint,typos`를 지정해도 종료 코드와 실패로 표시된 훅의 목록이 AC-11과 같음 |
+| repo-ci AC-1~AC-3 | 통과 | `tests/repo-ci/detect-changes.test.sh` 통과. PR에서의 실행(AC-1)은 다시 확인하지 않음 |
+| repo-ci AC-13 | 통과 | 매뉴얼의 게이트 예시에는 변경 판정 job과 `allowed-skips`가 없어 추가한 조건과 모순되지 않음. 예시는 바꾸지 않음 |
+| repo-ci AC-15 | 통과 | 매뉴얼에 조건 두 가지와 판정 job을 빠뜨렸을 때의 결과가 있음. 단위 테스트에서 안내한 조립의 판정은 `fail`이고, 판정 job을 뺀 입력의 판정은 `pass`임을 따로 확인 |
+
+수정 코드를 되돌린 복제본에서 관련 테스트가 실패하는 것을 확인했습니다.
+
+| 되돌린 내용 | 실패한 테스트 |
+| --- | --- |
+| `scripts/lint/all.sh`를 수정 전으로 되돌림 | lint AC-17의 훅 목록 1건 |
+| `tests/repo-ci/detect-changes.sh`를 수정 전으로 되돌림 | repo-ci AC-2의 2건 |
+
+change 010의 브랜치와 합친 복제본에서 충돌이 없고 check-needs 테스트 19건이 통과했습니다. 010이 main에 반영되면 이 브랜치를 rebase하고 테스트를 다시 실행합니다.
+
+실제 러너에서 job에 `SKIP`을 지정하여 lint 액션을 실행하는 경우는 확인하지 않았습니다.
