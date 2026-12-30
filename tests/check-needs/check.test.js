@@ -66,6 +66,14 @@ test('AC-2: skipped는 skip 허용 목록에 있을 때만 통과', async () => 
   assert.equal((await call(jobs)).outputs.verdict, 'fail');
 });
 
+// 매뉴얼의 조립 조건: 변경 판정 job도 needs에 넣고, allowed-skips에는 검사 job만 지정
+test('repo-ci AC-15: 변경 판정 job이 실패하여 검사 job을 건너뛰면 실패', async () => {
+  const r = await call(needs({ changes: 'failure', test: 'skipped' }), { allowedSkips: 'test' });
+  assert.equal(r.outputs.verdict, 'fail');
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /"changes"/);
+});
+
 test('AC-3: failure와 cancelled는 실패 허용 목록에 있을 때만 통과', async () => {
   const jobs = needs({ a: 'failure', b: 'cancelled', c: 'success' });
   assert.equal((await call(jobs, { allowedFailures: 'a b' })).outputs.verdict, 'pass');

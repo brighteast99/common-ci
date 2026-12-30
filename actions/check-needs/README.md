@@ -76,6 +76,7 @@ jobs:
 - 집계 job에는 `if: always()`를 지정하고, `jobs`에 `${{ toJSON(needs) }}`를 넘깁니다. `if: always()`가 없으면 앞선 job이 실패하거나 워크플로가 취소되었을 때 집계 job이 건너뛰어지고, GitHub은 건너뛴 required status check를 통과로 보고합니다.
 - 집계 job의 `needs`에 모든 검사 job을 나열합니다. 나열하지 않은 job은 실패해도 판정에 반영되지 않습니다.
 - 바뀐 경로에 따라 건너뛸 검사는 `on.pull_request.paths`가 아니라 job의 `if`로 판정하고, 그 job만 `allowed-skips`에 지정합니다(예: `allowed-skips: test`). `paths` 필터에 걸린 PR에서는 워크플로 전체가 실행되지 않아, required status check가 결과를 기다리는 상태로 남습니다.
+- 바뀐 경로를 판정하는 job을 집계 job과 같은 워크플로에 두면, 그 job도 집계 job의 `needs`에 넣고 `allowed-skips`에는 지정하지 않습니다(예: `needs: [changes, test]`, `allowed-skips: test`). `needs`에서 빠뜨리면, 판정 job이 실패하여 검사 job이 건너뛰어져도 집계 job이 통과합니다.
 - 게이트가 호출하는 reusable workflow에는 게이트와 같은 `concurrency` 그룹을 두지 않습니다. 호출된 워크플로에서 `github.workflow`는 호출한 워크플로의 이름이므로, 같은 식을 쓰면 게이트의 실행이 취소됩니다.
 - 보안 검사의 발견 항목은 게이트를 실패시키지 않습니다. 발견 항목으로 merge를 막으려면 ruleset에 code scanning 규칙을 추가합니다. 설정 방법은 [security-scan](../security-scan/README.md#실행-결과)에 있습니다.
 
@@ -121,7 +122,7 @@ jobs:
 
 - 코멘트는 호출한 워크플로 파일과 집계 job의 ID로 구분합니다. 새로 실행하면 같은 집계 job이 남긴 이전 코멘트를 정리하여 최신 코멘트 하나만 남기고, 오류가 없어지면 코멘트를 지웁니다. 같은 reusable workflow를 한 워크플로에서 두 번 호출하면 두 집계 job의 구분 기준이 같아지므로, 서로의 안내 코멘트를 정리합니다.
 - 👀 리액션이 달린 코멘트는 정리하거나 지우지 않습니다.
-- 이전 커밋의 실행을 재실행하거나 그 실행이 새 커밋을 push한 뒤에 끝나면, 코멘트를 남기거나 지우지 않습니다. 남길 안내가 있었으면 생략한 이유를 warning으로 알립니다.
+- 이전 커밋의 실행을 재실행하거나, 새 커밋이 push된 뒤에 이전 커밋의 실행이 끝나면, 코멘트를 남기거나 지우지 않습니다. 남길 안내가 있었으면 생략한 이유를 warning으로 알립니다.
 - 현재 PR의 head 커밋을 조회하지 못하면 코멘트를 남기거나 지우지 않고, 원인을 warning으로 알립니다.
 
 ## 실패 조건

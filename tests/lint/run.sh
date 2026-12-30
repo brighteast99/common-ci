@@ -254,6 +254,7 @@ group_all() {
     has "AC-11 $hook 실패 표시" "::error title=lint::$hook "
   done
   if grep -q '::error title=lint::check-github-workflows' <<<"$out"; then fail "AC-11 통과한 훅 미표시"; else pass "AC-11 통과한 훅 미표시"; fi
+  local ac11="$out"
 
   # AC-13: 줄 위치가 있는 출력
   has "AC-13 yamllint" '::error file=a.yml,line=2'
@@ -265,6 +266,14 @@ group_all() {
   matched "AC-16 typos ASCII 기호" "$(sed 's/╭▸/-->/' <<<"$out")" "$want"
   matched "AC-16 typos 유니코드 기호" "$(sed 's/-->/╭▸/' <<<"$out")" "$want"
   has "AC-13 matcher 해제" '::remove-matcher owner=actionlint::'
+
+  # AC-17: 훅을 건너뛰게 하는 pre-commit의 환경 변수 무시
+  SKIP=yamllint,typos all_hooks "AC-17 SKIP 지정 시 실패" 1 true
+  if [ "$(grep '^::error title=lint::' <<<"$out")" = "$(grep '^::error title=lint::' <<<"$ac11")" ]; then
+    pass "AC-17 실패한 훅의 목록"
+  else
+    fail "AC-17 실패한 훅의 목록"
+  fi
 
   # AC-16: 소비 레포가 금지한 단어는 메시지 형식이 다름
   new_repo

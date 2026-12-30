@@ -30,7 +30,7 @@ jobs:
 ```
 
 - PR에서 바뀐 파일만이 아니라, Git이 추적하는 레포 전체의 파일을 검사합니다.
-- hook 여섯 개를 항상 모두 실행합니다. 호출한 레포의 `.pre-commit-config.yaml`은 읽지 않으므로, 그 파일의 `exclude`도 적용되지 않습니다.
+- hook 여섯 개를 항상 모두 실행합니다. job에 pre-commit의 `SKIP` 환경 변수를 지정해도 건너뛰지 않습니다. 호출한 레포의 `.pre-commit-config.yaml`은 읽지 않으므로, 그 파일의 `exclude`도 적용되지 않습니다.
 - 위반이 하나라도 있으면 실패합니다. YAML의 줄 끝 공백과 파일 끝 개행 누락도 위반입니다.
 - 한 hook이 실패해도 나머지 hook을 계속 실행하고, 실패한 hook의 이름을 error annotation으로 표시합니다. yamllint, shellcheck, actionlint의 위반과 typos가 파일 내용에서 찾은 오타는 해당 줄에도 표시합니다. 파일 이름의 오타는 로그에서 확인합니다.
 - 120자를 넘는 YAML 줄은 경고이므로 실패로 처리하지 않습니다. 다른 위반이 없으면 경고는 로그에 표시되지 않습니다.
