@@ -17,7 +17,7 @@ analyze: passed
   - 완료 조건: 모든 형식에서 잘렸다는 표시가 코드 블록 밖에 있고, 코멘트가 65,536자를 넘지 않습니다. 닫는 줄이 100자를 넘는 본문에서도 상한을 지킵니다.
   - 검증 방법: `tests/pr-comment/run.sh`를 실행합니다(pr-comment AC-1부터 AC-14). 테스트에 쓴 본문의 결과를 GitHub의 Markdown 렌더링 API로 변환하여 표시의 위치를 확인합니다(pr-comment AC-10).
   - 선행 작업: 없음
-- [ ] T-2 (D-1, D-2): `check-needs`가 현재 head 커밋의 실행에서만 안내 코멘트를 남기거나 지우게 합니다.
+- [x] T-2 (D-1, D-2): `check-needs`가 현재 head 커밋의 실행에서만 안내 코멘트를 남기거나 지우게 합니다.
   - 대상 파일: `actions/check-needs/head.js`, `actions/check-needs/action.yml`, `tests/check-needs/check.test.js`
   - 순서:
     1. 다음 테스트를 추가하고 실패하는지 확인합니다.

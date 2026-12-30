@@ -44,11 +44,24 @@ runs:
             job: process.env.CHECK_NEEDS_JOB,
           });
 
-    # 안내 코멘트: pr-comment가 pull_request 이외 이벤트에서 실패하므로 해당 이벤트에서만 실행
+    # head 커밋 확인: 이전 커밋의 실행이 최신 커밋의 안내 코멘트를 바꾸는 문제 방지
+    # 조회 실패도 성공으로 종료: 원인은 warning으로 남기고 current 출력은 false
+    - id: head
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v9
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        CHECK_NEEDS_HAS_COMMENT: ${{ steps.evaluate.outputs.comment-body != '' }}
+      with:
+        script: |
+          const run = require(`${process.env.ACTION_PATH}/head.js`);
+          await run({ github, context, core, hasComment: process.env.CHECK_NEEDS_HAS_COMMENT === 'true' });
+
+    # 안내 코멘트: 현재 head 커밋의 실행에서만 처리. pull_request 이외 이벤트에서는 head step의 출력이 없어 생략
     # continue-on-error: 코멘트 실패가 판정 결과를 바꾸지 않도록 처리, conclude step에서 warning
     # 안내 내용이 없으면 같은 key의 코멘트 전체 삭제(👀 리액션이 달린 코멘트 제외)
     - id: comment
-      if: github.event_name == 'pull_request'
+      if: steps.head.outputs.current == 'true'
       continue-on-error: true
       uses: $/actions/pr-comment
       with:
