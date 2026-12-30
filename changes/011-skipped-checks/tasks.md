@@ -59,7 +59,7 @@ push와 PR 생성은 이 목록에 포함하지 않습니다. 모든 작업을 �
 
 ## 검수 결과
 
-모두 로컬의 Linux에서 확인했습니다. lint 59건, check-needs 14건, 변경 판정 37건, CI 설정 테스트 6건이 통과했고, 이 레포의 lint도 위반 없이 통과했습니다.
+change 010이 반영된 main(db4ab56)으로 rebase한 뒤 모두 로컬의 Linux에서 확인했습니다. lint 59건, check-needs 19건, 변경 판정 37건, CI 설정 테스트 6건이 통과했고, 이 레포의 lint도 위반 없이 통과했습니다.
 
 | AC | 결과 | 근거 |
 | --- | --- | --- |
@@ -76,6 +76,6 @@ push와 PR 생성은 이 목록에 포함하지 않습니다. 모든 작업을 �
 | `scripts/lint/all.sh`를 수정 전으로 되돌림 | lint AC-17의 훅 목록 1건 |
 | `tests/repo-ci/detect-changes.sh`를 수정 전으로 되돌림 | repo-ci AC-2의 2건 |
 
-change 010의 브랜치와 합친 복제본에서 충돌이 없고 check-needs 테스트 19건이 통과했습니다. 010이 main에 반영되면 이 브랜치를 rebase하고 테스트를 다시 실행합니다.
+rebase할 때 충돌은 없었습니다. change 010과 함께 수정한 `actions/check-needs/README.md`와 `tests/check-needs/check.test.js`에는 두 변경의 내용이 모두 있습니다.
 
 실제 러너에서 job에 `SKIP`을 지정하여 lint 액션을 실행하는 경우는 확인하지 않았습니다.
