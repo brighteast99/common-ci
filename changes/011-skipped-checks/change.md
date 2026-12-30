@@ -1,6 +1,6 @@
 ---
 id: "011"
-status: draft
+status: approved
 specs: [lint, repo-ci]
 clarify: draft
 ---
