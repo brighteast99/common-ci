@@ -1,6 +1,6 @@
 ---
 feature: lint
-last_ids: {FR: 13, NFR: 4, AC: 18}
+last_ids: {FR: 13, NFR: 4, AC: 16}
 ---
 
 # CI 정의, 스크립트, 오타 lint
@@ -38,7 +38,7 @@ last_ids: {FR: 13, NFR: 4, AC: 18}
 - **FR-3**: `shellcheck` 훅은 csh, tcsh, zsh를 제외한 셸 스크립트를 검사하고, 심각도가 warning 이상인 문제가 있으면 실패합니다.
 - **FR-4**: `actionlint` 훅은 `.github/workflows/`의 워크플로를 검사하며, `run` 블록의 셸 스크립트도 FR-3과 같은 심각도 기준으로 함께 검사합니다.
 - **FR-5**: `check-github-workflows` 훅은 `.github/workflows/`의 워크플로가 GitHub 워크플로 스키마에 맞는지 검증합니다.
-- **FR-6**: `check-github-actions` 훅은 이름이 `action.yml` 또는 `action.yaml`인 파일이 GitHub 액션 스키마에 맞는지 검증합니다. `.github/workflows/` 바로 아래에 있는 파일은 워크플로이므로 검증하지 않습니다.
+- **FR-6**: `check-github-actions` 훅은 이름이 `action.yml` 또는 `action.yaml`인 파일이 GitHub 액션 스키마에 맞는지 검증합니다.
 - **FR-7**: 각 훅은 자기 검사 대상이 아닌 파일을 검사하지 않습니다.
 - **FR-8**: `yamllint`와 `shellcheck`의 위반, `typos`가 파일 내용에서 찾은 위반, 그리고 `actionlint`가 `run` 블록에서 찾은 셸 스크립트 위반은 인라인 예외 주석으로 제외할 수 있습니다.
 - **FR-9**: `shellcheck`, `actionlint`, `typos`는 소비 레포에 있는 그 도구의 설정 파일을 적용합니다.
@@ -72,5 +72,3 @@ last_ids: {FR: 13, NFR: 4, AC: 18}
 - AC-14 (FR-13): 내용에 오타가 있는 텍스트 파일과 이름에 오타가 있는 텍스트 파일은 각각 훅이 실패합니다. 오타가 없는 영어와 한국어가 섞인 텍스트 파일은 통과합니다.
 - AC-15 (FR-9): AC-14의 오타를 허용하는 단어로 등록한 typos 설정과, 그 파일의 경로를 제외하는 typos 설정을 각각 레포에 두면 훅이 통과합니다.
 - AC-16 (FR-12): AC-11의 레포에서 lint 액션의 검사가 출력한 `typos`의 위반에 액션의 annotation 변환 규칙을 적용하면, 위반한 파일, 줄, 열과 메시지가 나옵니다.
-- AC-17 (FR-6, FR-7): `.github/workflows/action.yml`에 올바른 워크플로만 두면 `check-github-actions` 훅은 검사할 파일이 없다고 보고합니다. `runs`가 없는 액션 정의를 `.github/workflows/` 아래의 하위 디렉터리에 `action.yml`로 두면 `check-github-actions` 훅이 실패합니다.
-- AC-18 (FR-10): AC-11의 레포에서, pre-commit이 `yamllint`와 `typos`를 건너뛰게 하는 환경 변수를 지정하고 lint 액션의 검사를 실행해도 AC-11과 같은 결과가 나옵니다.
