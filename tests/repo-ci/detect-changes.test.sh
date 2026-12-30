@@ -42,7 +42,7 @@ expect "notify-discord" actions/notify-discord/notify.js
 expect "notify-discord" tests/notify-discord/run.sh
 expect "tool-runtime" tests/tool-runtime/run.sh
 expect "tool-runtime security-scan lint" actions/setup-mise/action.yml
-expect "tool-runtime security-scan lint" scripts/run.sh
+expect "tool-runtime security-scan lint repo-ci" scripts/run.sh
 expect "tool-runtime security-scan lint repo-ci" mise.toml
 expect "security-scan" actions/security-scan/annotate.js
 expect "security-scan" scripts/security-scan/scan.sh
@@ -51,6 +51,7 @@ expect "security-scan" defaults/.zizmor.yml
 expect "security-scan" defaults/.poutine.yml
 expect "lint" actions/lint/action.yml
 expect "lint" scripts/lint/all.sh
+expect "lint repo-ci" scripts/lint/actionlint.sh
 expect "lint" tests/lint/run.sh
 expect "lint" defaults/.yamllint.yml
 expect "lint" defaults/_typos.toml

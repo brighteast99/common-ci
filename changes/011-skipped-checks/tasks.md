@@ -17,7 +17,7 @@ analyze: passed
   - 완료 조건: `SKIP=yamllint,typos`를 지정해도 종료 코드와 실패로 표시된 훅의 목록이 지정하지 않았을 때와 같습니다.
   - 검증 방법: `tests/lint/run.sh`를 실행합니다(lint AC-11, AC-12, AC-13, AC-16, AC-17).
   - 선행 작업: 없음
-- [ ] T-2 (D-2, D-4): CI 설정 테스트가 사용하는 스크립트를 변경 판정에 추가합니다.
+- [x] T-2 (D-2, D-4): CI 설정 테스트가 사용하는 스크립트를 변경 판정에 추가합니다.
   - 대상 파일: `tests/repo-ci/detect-changes.sh`, `tests/repo-ci/detect-changes.test.sh`
   - 순서:
     1. `scripts/run.sh`의 기대값을 고치고 `scripts/lint/actionlint.sh`의 기대값을 추가한 뒤, 수정 전 코드에서 두 항목이 실패하는지 확인합니다.
