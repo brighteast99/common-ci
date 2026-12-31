@@ -189,7 +189,7 @@ empty="$tmp/empty.toml"
 if command -v cygpath >/dev/null 2>&1; then empty="$(cygpath -m "$empty")"; fi
 GITLEAKS_CONFIG="$empty" expect "AC-10 GITLEAKS_CONFIG" fail 'a.txt:github-pat:1'
 GITLEAKS_CONFIG_TOML='title = "empty"' expect "AC-10 GITLEAKS_CONFIG_TOML" fail 'a.txt:github-pat:1'
-# 이미 지정된 GIT_CONFIG_COUNT 설정의 유지: 이 설정으로 바이너리 취급한 파일은 검사 대상에서 제외됨
+# 이미 지정된 GIT_CONFIG_COUNT 설정의 유지: 이 설정으로 바이너리 취급한 파일은 검사 대상에서 제외
 new_repo
 printf '*.skip diff=skip\n' | put .gitattributes
 token_line | put b.skip
