@@ -61,10 +61,17 @@ expect() {
   pass "$name"
 }
 
-# AC-9
+# AC-9: gitleaks git은 버전을 출력하지 않으므로, 래퍼가 mise에 요청한 버전과 그 버전의 도구가 출력한 버전을 각각 확인
 version="$(grep -F '"aqua:gitleaks/gitleaks"' "$repo/mise.toml" | cut -d'"' -f4)"
-out="$("$repo/scripts/secret-detection/gitleaks.sh" --version 2>/dev/null)"
-if [ -n "$version" ] && grep -qF -- "$version" <<<"$out"; then pass "AC-9 버전"; else fail "AC-9 버전"; fi
+mkdir "$tmp/bin"
+printf '#!/usr/bin/env bash\necho "$*" >>"%s/calls"\nexec "%s" "$@"\n' "$tmp" "$(command -v mise)" >"$tmp/bin/mise"
+chmod +x "$tmp/bin/mise"
+new_repo
+(cd "$dir" && PATH="$tmp/bin:$PATH" "$repo/scripts/secret-detection/gitleaks.sh" >/dev/null 2>&1)
+out="$(cat "$tmp/calls")"
+if grep -qF -- "exec aqua:gitleaks/gitleaks@$version -- gitleaks git" <<<"$out"; then pass "AC-9 래퍼의 버전"; else fail "AC-9 래퍼의 버전"; fi
+out="$("$repo/scripts/run.sh" aqua:gitleaks/gitleaks gitleaks version 2>/dev/null)"
+if [ "$out" = "$version" ]; then pass "AC-9 도구의 버전"; else fail "AC-9 도구의 버전"; fi
 
 # AC-1
 new_repo
