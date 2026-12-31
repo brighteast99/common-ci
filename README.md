@@ -55,6 +55,7 @@ PR 검사를 job으로 조립하고 결과를 job 하나로 판정하는 예시�
 | [check-github-workflows](actions/lint/README.md) | 워크플로가 GitHub 스키마에 맞는지 검증합니다. |
 | [check-github-actions](actions/lint/README.md) | 액션 정의가 GitHub 스키마에 맞는지 검증합니다. |
 | [typos](actions/lint/README.md) | 텍스트 파일의 이름과 내용에서 영어 오타를 찾습니다. |
+| [gitleaks](scripts/secret-detection/README.md) | 커밋하려고 stage한 변경에서 토큰, 비밀번호 같은 시크릿을 찾습니다. |
 
 ## 라이선스
 

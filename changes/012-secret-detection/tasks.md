@@ -25,7 +25,7 @@ analyze: passed
   - 완료 조건: 다섯 경우가 모두 실패하고 추가할 설정이 표시됩니다. 상속을 지정한 설정은 표기 방식과 관계없이 통과합니다.
   - 검증 방법: `tests/secret-detection/run.sh`를 실행합니다(secret-detection AC-4~AC-6).
   - 선행 작업: T-1
-- [ ] T-3 (D-5, D-8): 개발자 환경의 설정이 검사 결과에 영향을 주지 않게 합니다.
+- [x] T-3 (D-5, D-8): 개발자 환경의 설정이 검사 결과에 영향을 주지 않게 합니다.
   - 대상 파일: `scripts/secret-detection/gitleaks.sh`, `tests/secret-detection/run.sh`
   - 순서:
     1. AC-10의 테스트를 추가하고, 수정 전 래퍼에서 시크릿을 놓쳐 테스트가 실패하는지 확인합니다.
@@ -33,7 +33,7 @@ analyze: passed
   - 완료 조건: `color.ui`나 `color.diff`가 `always`인 레포와, `GITLEAKS_CONFIG`나 `GITLEAKS_CONFIG_TOML`을 지정한 환경에서 모두 토큰을 찾습니다. 이미 지정된 `GIT_CONFIG_COUNT` 설정은 유지됩니다.
   - 검증 방법: `tests/secret-detection/run.sh`를 실행합니다(secret-detection AC-10).
   - 선행 작업: T-1
-- [ ] T-4 (D-8): PR 검사에 시크릿 검사의 테스트를 추가합니다.
+- [x] T-4 (D-8): PR 검사에 시크릿 검사의 테스트를 추가합니다.
   - 대상 파일: `tests/repo-ci/detect-changes.sh`, `tests/repo-ci/detect-changes.test.sh`, `.github/workflows/internal-test-actions.yml`
   - 순서:
     1. `detect-changes.test.sh`의 기대값을 고치고, 수정 전 스크립트에서 실패하는지 확인합니다.
@@ -41,7 +41,7 @@ analyze: passed
   - 완료 조건: 시크릿 검사가 사용하는 파일을 바꾼 목록에서만 `secret-detection`이 실행 대상이 되고, 다른 부품의 판정은 바뀌지 않습니다.
   - 검증 방법: `tests/repo-ci/detect-changes.test.sh`(repo-ci AC-2)와 `scripts/lint/all.sh`를 실행합니다. job은 이 변경의 PR에서 실행 결과를 확인합니다.
   - 선행 작업: T-1
-- [ ] T-5 (D-7): 매뉴얼을 작성하고 카탈로그에 추가합니다.
+- [x] T-5 (D-7): 매뉴얼을 작성하고 카탈로그에 추가합니다.
   - 대상 파일: `scripts/secret-detection/README.md`, `README.md`
   - 완료 조건: 설치 방법, 예외를 등록하는 방법 세 가지, 실패 조건, D-7의 한계 세 가지, diff를 끈 파일은 검사하지 않는다는 사실이 매뉴얼에 있습니다.
   - 검증 방법: 매뉴얼의 설정 예시를 임시 레포에 그대로 적용하여 설명과 결과가 같은지 확인합니다.
