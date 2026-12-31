@@ -1,5 +1,5 @@
 # 이 레포를 수정할 때 사용하는 개발용 훅
-# repo: local: 커밋하지 않은 lint 스크립트의 수정도 바로 적용
+# repo: local: 커밋하지 않은 훅 스크립트의 수정도 바로 적용
 # 훅 정의: .pre-commit-hooks.yaml과 같은 내용과 순서 유지, tests/repo-ci/run.sh로 확인
 repos:
   - repo: local
@@ -44,3 +44,13 @@ repos:
         entry: scripts/lint/typos.sh
         language: script
         types: [text]
+
+      - id: gitleaks
+        name: gitleaks
+        entry: scripts/secret-detection/gitleaks.sh
+        language: script
+        # gitleaks가 stage한 변경을 Git에서 직접 조회
+        pass_filenames: false
+        # pre-commit 설정의 exclude에 해당하는 파일만 커밋할 때도 실행
+        always_run: true
+        stages: [pre-commit]

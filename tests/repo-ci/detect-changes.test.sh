@@ -4,7 +4,7 @@
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-all="pr-comment check-needs notify-discord tool-runtime security-scan lint repo-ci"
+all="pr-comment check-needs notify-discord tool-runtime security-scan lint secret-detection repo-ci"
 
 failed=0
 
@@ -42,8 +42,8 @@ expect "notify-discord" actions/notify-discord/notify.js
 expect "notify-discord" tests/notify-discord/run.sh
 expect "tool-runtime" tests/tool-runtime/run.sh
 expect "tool-runtime security-scan lint" actions/setup-mise/action.yml
-expect "tool-runtime security-scan lint repo-ci" scripts/run.sh
-expect "tool-runtime security-scan lint repo-ci" mise.toml
+expect "tool-runtime security-scan lint secret-detection repo-ci" scripts/run.sh
+expect "tool-runtime security-scan lint secret-detection repo-ci" mise.toml
 expect "security-scan" actions/security-scan/annotate.js
 expect "security-scan" scripts/security-scan/scan.sh
 expect "security-scan" tests/security-scan/fixtures/workflow.yml
@@ -55,7 +55,9 @@ expect "lint repo-ci" scripts/lint/actionlint.sh
 expect "lint" tests/lint/run.sh
 expect "lint" defaults/.yamllint.yml
 expect "lint" defaults/_typos.toml
-expect "lint repo-ci" .pre-commit-hooks.yaml
+expect "secret-detection" scripts/secret-detection/gitleaks.sh
+expect "secret-detection" tests/secret-detection/run.sh
+expect "lint secret-detection repo-ci" .pre-commit-hooks.yaml
 expect "repo-ci" .pre-commit-config.yaml
 expect "repo-ci" .github/actionlint.yaml
 expect "repo-ci" .github/workflows/move-tags.yml

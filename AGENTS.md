@@ -37,7 +37,7 @@ reusable workflow, composite action, pre-commit hook을 추가하거나 동작�
 | `.github/workflows/pr-gate.yml` | PR에서 lint, 보안 검사, 부품 테스트를 실행하고 `pr-gate` job 하나로 결과를 판정합니다. |
 | `.github/workflows/internal-test-actions.yml` | `pr-gate.yml`이 호출하는 부품 테스트입니다. 바뀐 부품의 테스트만 실행합니다. |
 | `.github/workflows/security-scan.yml` | main에 커밋이 반영될 때와 매주 한 번 보안 검사를 실행합니다. |
-| `.pre-commit-config.yaml` | 이 레포를 수정할 때 사용하는 개발용 훅입니다. 작업 디렉터리의 `scripts/lint/`를 실행합니다. |
+| `.pre-commit-config.yaml` | 이 레포를 수정할 때 사용하는 개발용 훅입니다. 작업 디렉터리의 `scripts/lint/`와 `scripts/secret-detection/`을 실행합니다. |
 | `.github/actionlint.yaml` | 이 레포의 워크플로에 적용하는 actionlint 예외입니다. |
 | `_typos.toml` | 이 레포에 적용하는 typos 예외입니다. 확인된 오탐만 추가하고, 예외마다 단어나 형식의 뜻을 주석으로 적습니다. |
 | `tests/repo-ci/` | 바뀐 파일로 실행할 테스트를 정하는 `detect-changes.sh`와, 이 레포의 CI 설정을 확인하는 테스트입니다. |
