@@ -54,7 +54,7 @@ expect() {
   if [ "$got" != "$want" ]; then fail "$name (기대 $want, 결과 $got)"; return; fi
   # 건너뛴 훅을 통과로 처리하지 않음
   if grep -q 'Skipped$' <<<"$out"; then fail "$name (훅을 건너뜀)"; return; fi
-  if grep -qF -- "$token" <<<"$out"; then fail "$name (시크릿 노출)"; return; fi
+  if grep -qF -e "$token" -e "$key_body" <<<"$out"; then fail "$name (시크릿 노출)"; return; fi
   for text in "$@"; do
     if ! grep -qF -- "$text" <<<"$out"; then fail "$name ('$text' 없음)"; return; fi
   done
