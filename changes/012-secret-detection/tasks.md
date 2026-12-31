@@ -73,4 +73,25 @@ push와 PR 생성은 이 목록에 포함하지 않습니다. 모든 작업을 �
 
 ## 검수 결과
 
-아직 진행하지 않았습니다.
+모두 로컬의 Linux에서 확인했습니다. 시크릿 검사 28건, lint 59건, 변경 판정, CI 설정 테스트 6건이 통과했고, 이 레포의 lint도 위반 없이 통과했습니다. Windows의 Git Bash에서는 아직 실행하지 않았습니다.
+
+| AC | 결과 | 근거 |
+| --- | --- | --- |
+| secret-detection AC-1~AC-8 | 통과 | `tests/secret-detection/run.sh` 통과. 매뉴얼의 설정 예시도 임시 레포에 그대로 적용하여 경로와 값의 예외가 동작하는 것을 확인 |
+| secret-detection AC-9 | Linux 통과, Windows 미확인 | 래퍼가 요청한 버전과 도구가 출력한 버전이 `mise.toml`의 8.30.1과 같음 |
+| secret-detection AC-10 | 통과 | `color.ui`, `color.diff`, `GITLEAKS_CONFIG`, `GITLEAKS_CONFIG_TOML`을 각각 지정해도 토큰을 찾음 |
+| repo-ci AC-2 | 통과 | `tests/repo-ci/detect-changes.test.sh` 통과 |
+| repo-ci AC-9 | Linux 통과, Windows 미확인 | 개발용 훅 일곱 개가 모든 파일을 통과. 토큰이 있는 파일과 SC2164 위반이 있는 셸 스크립트의 커밋이 각각 중단됨. `git commit -a`와 경로를 지정한 커밋에서도 토큰을 찾음 |
+
+안전장치 코드를 지운 복제본에서 관련 테스트가 실패하는 것을 확인했습니다.
+
+| 지운 내용 | 실패한 테스트 |
+| --- | --- |
+| 상속 확인 | AC-6의 5건 |
+| gitleaks 환경 변수 해제 | AC-10의 2건 |
+| Git 색상 설정 해제 | AC-10의 2건 |
+| 기존 `GIT_CONFIG_COUNT` 유지 | AC-10의 1건 |
+| `always_run` | AC-1의 1건 |
+| `--redact` | 시크릿 노출을 확인하는 11건 |
+
+`test-secret-detection` job은 이 변경의 PR에서 처음 실행됩니다. macOS에서는 확인하지 않았습니다.
