@@ -54,7 +54,7 @@ PR 검사를 job으로 조립하고 결과를 job 하나로 판정하는 예시�
 
 | 이름 | 설명 |
 | ---- | ---- |
-| [move-tags](.github/workflows/README.md#move-tags) | GitHub Release를 발행하면 이동 태그 `vX.Y`와 `vX`를 갱신합니다. |
+| [move-tags](.github/workflows/README.md#move-tags) | 안정 GitHub Release를 발행하면 이동 태그 `vX.Y`와 `vX`를 갱신합니다. |
 
 ### Pre-commit hooks
 
