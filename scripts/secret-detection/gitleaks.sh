@@ -4,6 +4,19 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# 레포 설정에 기본 규칙의 상속이 없으면 gitleaks는 아무것도 찾지 않고 통과
+# mise가 없으면 확인 생략: run.sh가 설치 방법을 안내하며 실패
+if [ -f .gitleaks.toml ] && command -v mise >/dev/null 2>&1 &&
+  [ "$(mise --no-config config get --file .gitleaks.toml extend.useDefault)" != true ]; then
+  {
+    echo ".gitleaks.toml이 gitleaks의 기본 규칙을 상속하지 않아 검사하지 않았습니다. 다음 설정을 추가하세요."
+    echo
+    echo "[extend]"
+    echo "useDefault = true"
+  } >&2
+  exit 1
+fi
+
 # --verbose: 규칙, 파일, 줄 번호, 예외 등록용 식별자 표시(없으면 개수만 표시)
 # --redact: 출력에서 시크릿의 값 숨김
 exec "$here/../run.sh" aqua:gitleaks/gitleaks \

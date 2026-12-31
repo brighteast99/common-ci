@@ -9,7 +9,7 @@ analyze: passed
 
 실패를 확인하는 시나리오는 모두 로컬의 임시 레포에서 실행하며, 확인용 PR이나 워크플로 실행은 만들지 않습니다.
 
-- [ ] T-1 (D-1, D-2, D-3, D-6, D-8): stage한 변경에서 시크릿을 찾는 `gitleaks` 훅을 추가합니다.
+- [x] T-1 (D-1, D-2, D-3, D-6, D-8): stage한 변경에서 시크릿을 찾는 `gitleaks` 훅을 추가합니다.
   - 대상 파일: `mise.toml`, `scripts/secret-detection/gitleaks.sh`, `.pre-commit-hooks.yaml`, `.pre-commit-config.yaml`, `tests/secret-detection/run.sh`
   - 순서:
     1. `tests/secret-detection/run.sh`에 AC-1~AC-5, AC-7, AC-8의 테스트와 버전 확인(AC-9)을 작성합니다. pre-commit 설정의 `exclude`에 해당하는 파일만 stage한 경우에도 실패하는지 함께 확인합니다.

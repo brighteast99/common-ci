@@ -132,6 +132,28 @@ echo 'id: internal-123456' | put a.txt
 stage
 expect "AC-5 규칙 추가" fail 'a.txt:custom:1'
 
+new_repo
+printf 'extend = { useDefault = true }\n' | put .gitleaks.toml
+echo ok | put a.txt
+stage
+expect "AC-5 인라인 테이블로 지정한 상속" pass
+
+# AC-6: 시크릿이 없어도 실패
+no_default() {
+  new_repo
+  put .gitleaks.toml
+  printf '[extend]\nuseDefault = true\n' | put base.toml
+  echo ok | put a.txt
+  stage
+  expect "AC-6 $1" fail '[extend]' 'useDefault = true'
+}
+allowlist=$'[[allowlists]]\npaths = [\'\'\'^fixtures/\'\'\']\n'
+no_default "상속 없음" <<<"$allowlist"
+no_default "주석으로만 있는 상속" <<<"$allowlist"$'[extend]\n# useDefault = true'
+no_default "false로 지정한 상속" <<<$'[extend]\nuseDefault = false'
+no_default "다른 파일을 거친 상속" <<<$'[extend]\npath = "base.toml"'
+no_default "빈 파일" </dev/null
+
 # AC-7
 new_repo
 token_line ' # gitleaks:allow' | put a.txt
