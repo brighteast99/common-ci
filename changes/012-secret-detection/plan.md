@@ -1,7 +1,7 @@
 ---
 id: "012"
 change: ./change.md
-status: approved
+status: done
 ---
 
 # 012 시크릿 검사 구현 계획

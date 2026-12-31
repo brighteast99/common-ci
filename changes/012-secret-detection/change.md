@@ -1,6 +1,6 @@
 ---
 id: "012"
-status: approved
+status: done
 specs: [secret-detection, repo-ci]
 clarify: approved
 ---
