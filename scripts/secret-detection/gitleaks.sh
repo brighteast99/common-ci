@@ -17,6 +17,13 @@ if [ -f .gitleaks.toml ] && command -v mise >/dev/null 2>&1 &&
   exit 1
 fi
 
+# 레포 설정보다 우선하는 환경 변수 해제
+unset GITLEAKS_CONFIG GITLEAKS_CONFIG_TOML
+
+# git diff의 출력에 색상 코드가 있으면 gitleaks는 아무것도 찾지 않고 통과: 색상 설정을 이 실행에서만 해제
+n="${GIT_CONFIG_COUNT:-0}"
+export GIT_CONFIG_COUNT="$((n + 1))" "GIT_CONFIG_KEY_$n=color.diff" "GIT_CONFIG_VALUE_$n=never"
+
 # --verbose: 규칙, 파일, 줄 번호, 예외 등록용 식별자 표시(없으면 개수만 표시)
 # --redact: 출력에서 시크릿의 값 숨김
 exec "$here/../run.sh" aqua:gitleaks/gitleaks \
