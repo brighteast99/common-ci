@@ -173,6 +173,31 @@ sed -n 's/^Fingerprint: *//p' <<<"$out" | put .gitleaksignore
 stage
 expect "AC-8 식별자 예외" pass
 
+# AC-10
+for key in color.ui color.diff; do
+  new_repo
+  git -C "$dir" config "$key" always
+  token_line | put a.txt
+  stage
+  expect "AC-10 $key" fail 'a.txt:github-pat:1'
+done
+new_repo
+token_line | put a.txt
+stage
+printf 'title = "empty"\n' >"$tmp/empty.toml"
+empty="$tmp/empty.toml"
+if command -v cygpath >/dev/null 2>&1; then empty="$(cygpath -m "$empty")"; fi
+GITLEAKS_CONFIG="$empty" expect "AC-10 GITLEAKS_CONFIG" fail 'a.txt:github-pat:1'
+GITLEAKS_CONFIG_TOML='title = "empty"' expect "AC-10 GITLEAKS_CONFIG_TOML" fail 'a.txt:github-pat:1'
+# 이미 지정된 GIT_CONFIG_COUNT 설정의 유지: 이 설정으로 바이너리 취급한 파일은 검사 대상에서 제외됨
+new_repo
+printf '*.skip diff=skip\n' | put .gitattributes
+token_line | put b.skip
+stage
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.skip.binary GIT_CONFIG_VALUE_0=true \
+  expect "AC-10 기존 GIT_CONFIG_COUNT 유지" pass
+expect "AC-10 기존 GIT_CONFIG_COUNT 없음" fail 'b.skip:github-pat:1'
+
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "실패: ${#failed[@]}건"
   exit 1

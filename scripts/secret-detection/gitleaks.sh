@@ -9,7 +9,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [ -f .gitleaks.toml ] && command -v mise >/dev/null 2>&1 &&
   [ "$(mise --no-config config get --file .gitleaks.toml extend.useDefault)" != true ]; then
   {
-    echo ".gitleaks.toml이 gitleaks의 기본 규칙을 상속하지 않아 검사하지 않았습니다. 다음 설정을 추가하세요."
+    echo ".gitleaks.toml에서 기본 규칙의 상속을 확인하지 못해 검사하지 않았습니다. 파일에 다음 설정이 있어야 합니다."
     echo
     echo "[extend]"
     echo "useDefault = true"

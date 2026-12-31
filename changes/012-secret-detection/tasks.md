@@ -17,7 +17,7 @@ analyze: passed
   - 완료 조건: 1번의 테스트가 모두 통과하고, 출력에 시크릿의 값이 없습니다.
   - 검증 방법: `tests/secret-detection/run.sh`(secret-detection AC-1~AC-5, AC-7~AC-9), `tests/repo-ci/run.sh`의 훅 정의 비교, `tests/lint/run.sh`의 `all` 그룹(기존 lint AC)을 실행합니다.
   - 선행 작업: 없음
-- [ ] T-2 (D-4, D-8): 레포 설정이 기본 규칙을 상속하지 않으면 훅이 실패하게 합니다.
+- [x] T-2 (D-4, D-8): 레포 설정이 기본 규칙을 상속하지 않으면 훅이 실패하게 합니다.
   - 대상 파일: `scripts/secret-detection/gitleaks.sh`, `tests/secret-detection/run.sh`
   - 순서:
     1. AC-6의 다섯 경우(상속 없음, 주석, `false`, 다른 파일을 거친 상속, 빈 파일)의 테스트를 추가하고, 수정 전 래퍼에서 실패하는지 확인합니다.
