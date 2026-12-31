@@ -16,6 +16,15 @@ jobs:
     uses: brighteast99/common-ci/.github/workflows/<name>.yml@v1
 ```
 
+```yaml
+# pre-commit hook (.pre-commit-config.yaml)
+repos:
+  - repo: https://github.com/brighteast99/common-ci
+    rev: v1.0.0
+    hooks:
+      - id: <hook-id>
+```
+
 PR 검사를 job으로 조립하고 결과를 job 하나로 판정하는 예시는 [check-needs](actions/check-needs/README.md#사용-예시)에 있습니다.
 
 ## 버전
@@ -25,6 +34,8 @@ PR 검사를 job으로 조립하고 결과를 job 하나로 판정하는 예시�
 - `vX.Y.Z`: 릴리스별 고정 태그
 - `vX.Y`: 해당 minor 버전의 최신 patch를 가리키는 이동 태그
 - `vX`: 해당 major 버전의 최신 릴리스를 가리키는 이동 태그
+
+검사 도구의 버전과 검사 규칙은 minor 릴리스에서 바뀔 수 있습니다. 이때 검사 대상 코드가 그대로여도 새 위반이 보고되어 검사가 실패할 수 있습니다. 이런 갱신을 자동으로 받지 않으려면 `@v1` 대신 `@v1.0`처럼 minor 버전까지 지정합니다.
 
 ## 카탈로그
 
@@ -43,7 +54,7 @@ PR 검사를 job으로 조립하고 결과를 job 하나로 판정하는 예시�
 
 | 이름 | 설명 |
 | ---- | ---- |
-| [move-tags](.github/workflows/README.md#move-tags) | GitHub Release를 발행하면 이동 태그 `vX.Y`와 `vX`를 갱신합니다. |
+| [move-tags](.github/workflows/README.md#move-tags) | 안정 GitHub Release를 발행하면 이동 태그 `vX.Y`와 `vX`를 갱신합니다. |
 
 ### Pre-commit hooks
 
