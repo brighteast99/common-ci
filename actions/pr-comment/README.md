@@ -23,6 +23,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       # 검사 결과를 report.md에 쓰고, 문제가 있으면 found=true 출력
       - id: check
